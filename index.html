@@ -2769,7 +2769,7 @@ async function dgPlayVerify(purchaseToken, sku){
     const t = setTimeout(function(){ ctrl.abort(); }, 15000);
     const res = await fetch(DG_PLAY_VERIFY_URL, {
       method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({ purchaseToken: purchaseToken, sku: sku, packageName: DG_PLAY_PACKAGE }),
+      body: JSON.stringify(Object.assign({ purchaseToken: purchaseToken, sku: sku, packageName: DG_PLAY_PACKAGE }, (function(){ try{ var m = JSON.parse(localStorage.getItem('gg_id_v1') || 'null') || {}; return m.id ? { aio: m.id, name: getShop(), mobile: getPhone() } : {}; }catch(e){ return {}; } })())),   /* GG0212WE048: Play خریداری اسی GG ID پر */
       signal: ctrl.signal
     });
     clearTimeout(t);
@@ -3025,7 +3025,7 @@ async function initLock(){
   }
 
   // show lock screen
-  document.getElementById('user-id-display').textContent = fp;
+  document.getElementById('user-id-display').textContent = ((JSON.parse(localStorage.getItem('gg_id_v1') || 'null') || {}).id) || fp;   /* GG0212WE048: GG ID */
   localStorage.setItem('ek_uid', fp);
   const expiredMsgEl = document.getElementById('lock-expired-msg');
   if(expiredMsgEl) expiredMsgEl.style.display = (localStorage.getItem('ek_ever_used') === 'YES') ? 'block' : 'none';
@@ -7496,7 +7496,7 @@ textarea.adm-inp{resize:none;height:90px;line-height:1.5}
   // 3) App version tag (shown under the Online/Offline indicator)
   // ورژن بیج فارمولا: DG + دن(DD) + مہینہ-3-حروف-انگریزی + دن-ہفتہ-2-حروف-انگریزی(SU/MO/TU/WE/TH/FR/SA) + وقت(HHMM) + AM/PM — سب انگریزی/ہندسے، بغیر سپیس، بغیر اردو۔
   // ہر نئی بلڈ پر یہاں تازہ ترین ٹائم سٹیمپ کے ساتھ اپڈیٹ کریں (ٹھیک اُسی طرح جیسے sw.js کے CACHE_NAME میں)۔
-  var PK_APP_VERSION = 'GG2611TH047';
+  var PK_APP_VERSION = 'GG0212WE048';
   document.addEventListener('DOMContentLoaded', function(){
     var v = document.getElementById('pk-app-version');
     if (v) v.textContent = PK_APP_VERSION;
@@ -8533,7 +8533,7 @@ textarea.adm-inp{resize:none;height:90px;line-height:1.5}
   try{ new MutationObserver(function(){ if(!queued){ queued = true; requestAnimationFrame(scan); } }).observe(document.documentElement, {childList:true, subtree:true}); }catch(e){}
 })();
 </script>
-<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="DG" data-ver="GG2611TH047" defer></script> <!-- 🆘 GG0511TH039: PBT Help Desk -->
+<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="DG" data-ver="GG0212WE048" defer></script> <!-- 🆘 GG0511TH039: PBT Help Desk -->
 <script>
 /* 🔐 PBT-DEVHUB (مالک کا حکم، 16 نومبر 2026): ہیلپ ڈیسک «🔐 سب ڈویلپر پینل» سے سیدھا یہاں کا ڈویلپر پینل (`?devpanel=1`)
    + ایک مشترکہ پاس ورڈ: ہیلپ ڈیسک اسی ویب سائٹ پر `pbt_devpass_v1` = SHA-256('PBTDEV|' + پاس ورڈ) رکھتا ہے — یہ پینل اسے بھی مانتا ہے (`pbtHubPwOk`)۔ */
@@ -8735,4 +8735,48 @@ html body .pbtPw686:active{transform:scale(.92)}
 })();
 </script>
 <!-- /PBTLO686 -->
+<script id="ggId048">
+/* 🆔 GG0212WE048 (مالک کا حکم — AIO / سبزی منڈی جیسا): اس فون کی اپنی «GG ID» — خاموشی سے سرور (AIO worker /aioid، app DG) پر
+   (دکان کا نام + فون اگر لکھا ہو)؛ ہیلپ ڈیسک «💳 پیکج و سبسکرپشن ← کھاتہ بک» میں نظر آتی ہے، Play خریداری بھی اسی ID پر۔
+   مالک ہیلپ ڈیسک سے پیکج لگائے تو یہ فون خود چالو (/entclaim → وہی ek_* مقامی سبسکرپشن، صرف آگے بڑھتی ہے) — ایپ میں قیمت / کوڈ / ادائیگی کا کوئی ذکر نہیں۔ کلید gg_id_v1 */
+(function(){
+  var W = 'https://aio-pos-verify.pbtcodelabs.workers.dev';
+  function me(){ try{ return JSON.parse(localStorage.getItem('gg_id_v1') || 'null') || {}; }catch(e){ return {}; } }
+  function save(m){ try{ localStorage.setItem('gg_id_v1', JSON.stringify(m)); }catch(e){} }
+  function dev(){ var m = me(); if(!m.dev){ m.dev = 'G' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10); save(m); } return m.dev; }
+  function fpv(){ try{ var f = [String(navigator.userAgent || '').replace(/\d+/g, ''), Math.min(screen.width, screen.height), Math.max(screen.width, screen.height), navigator.hardwareConcurrency || 2, new Date().getTimezoneOffset(), navigator.language || ''].join('|');
+    var h1 = 5381, h2 = 52711; for(var i = 0; i < f.length; i++){ var c = f.charCodeAt(i); h1 = (h1 * 33) ^ c; h2 = (h2 * 31 + c) | 0; } return (h1 >>> 0).toString(36) + (h2 >>> 0).toString(36); }catch(e){ return ''; } }
+  function post(path, body){ return fetch(W + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(function(r){ return r.json(); }); }
+  var regBusy = false, busy = false, last = 0;
+  async function reg(force){
+    if(regBusy || navigator.onLine === false) return; var m = me();
+    var name = String((typeof getShop === 'function' ? getShop() : '') || 'GG Khatabook').trim().slice(0, 60), mob = String((typeof getPhone === 'function' ? getPhone() : '') || '').replace(/\D/g, '').slice(-11);
+    var sig = name + '|' + mob; if(m.id && m.sig === sig && !force) return;
+    regBusy = true;
+    try{ var r = await post('/aioid', { op: 'reg', app: 'DG', dev: dev(), fp: fpv(), name: name.length < 2 ? name + ' GG' : name, mobile: mob.length >= 10 ? mob : '', gmail: '' });
+      if(r && r.ok && r.id){ var m2 = me(); m2.id = r.id; m2.sig = sig; m2.at = r.at || Date.now(); save(m2); paint(); check(true); } }catch(e){}
+    regBusy = false;
+  }
+  async function check(force){
+    var m = me(); if(!m.id || !m.dev || busy || navigator.onLine === false) return;
+    if(!force && Date.now() - last < 10 * 60e3) return; busy = true; last = Date.now();
+    try{
+      var r = await post('/entclaim', { app: 'DG', kind: 'a', aio: m.id, adev: m.dev, dev: m.dev });
+      if(r && r.ok && (r.life || (r.exp || 0) > Date.now())){
+        var exp = r.life ? 4102444800000 : r.exp, fp = await getDeviceFingerprint(), cur = 0;
+        try{ cur = _dgLocalSubExpiry(fp) || 0; }catch(e){}
+        if(!cur || exp > cur + 60e3){ _dgSetLocalSub(fp, exp, 'GGID:' + m.id); localStorage.setItem('ek_ever_used', 'YES');
+          try{ showToast && showToast('🎉 Subscription active'); }catch(e){} setTimeout(function(){ try{ location.reload(); }catch(e){} }, 2500); }
+      }
+    }catch(e){}
+    busy = false;
+  }
+  function paint(){ var id = me().id; if(!id) return; var el = document.getElementById('user-id-display'); if(el && el.textContent !== id) el.textContent = id; }
+  window.ggIdMe = me; window.ggIdCheck = check;
+  setTimeout(function(){ reg(); check(true); paint(); }, 3500);
+  setInterval(function(){ reg(); check(false); paint(); }, 30e3);
+  document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'visible'){ reg(); check(false); paint(); } });
+  window.addEventListener('online', function(){ reg(true); check(true); });
+})();
+</script>
 </body></html>
