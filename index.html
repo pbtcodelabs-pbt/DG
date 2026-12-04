@@ -7496,7 +7496,7 @@ textarea.adm-inp{resize:none;height:90px;line-height:1.5}
   // 3) App version tag (shown under the Online/Offline indicator)
   // ورژن بیج فارمولا: DG + دن(DD) + مہینہ-3-حروف-انگریزی + دن-ہفتہ-2-حروف-انگریزی(SU/MO/TU/WE/TH/FR/SA) + وقت(HHMM) + AM/PM — سب انگریزی/ہندسے، بغیر سپیس، بغیر اردو۔
   // ہر نئی بلڈ پر یہاں تازہ ترین ٹائم سٹیمپ کے ساتھ اپڈیٹ کریں (ٹھیک اُسی طرح جیسے sw.js کے CACHE_NAME میں)۔
-  var PK_APP_VERSION = 'GG0412FR051';
+  var PK_APP_VERSION = 'GG0412FR052';
   document.addEventListener('DOMContentLoaded', function(){
     var v = document.getElementById('pk-app-version');
     if (v) v.textContent = PK_APP_VERSION;
@@ -8765,6 +8765,8 @@ html body .pbtPw686:active{transform:scale(.92)}
       if(r && r.ok && (r.life || (r.exp || 0) > Date.now())){
         var exp = r.life ? 4102444800000 : r.exp, fp = await getDeviceFingerprint(), cur = 0;
         try{ cur = _dgLocalSubExpiry(fp) || 0; }catch(e){}
+        /* GG0412FR052 (مالک کا حکم): پرانے کوڈ والے پیکج کے باقی دن ضائع نہیں — پہلی بار سرور کا پیکج لگے تو وہ دن (`carry`) ہمیشہ کے لیے ساتھ جمع */
+        try{ var mc = me(); if(mc.carry == null){ var src = localStorage.getItem('dgSubLastCode') || ''; mc.carry = (!/^GGID:/.test(src) && cur > Date.now() && !r.life) ? cur - Date.now() : 0; save(mc); } if(!r.life) exp += (mc.carry || 0); }catch(e){}
         if(!cur || exp > cur + 60e3){ _dgSetLocalSub(fp, exp, 'GGID:' + m.id); localStorage.setItem('ek_ever_used', 'YES');
           try{ showToast && showToast('🎉 Subscription active'); }catch(e){} setTimeout(function(){ try{ location.reload(); }catch(e){} }, 2500); }
       }
@@ -8777,6 +8779,79 @@ html body .pbtPw686:active{transform:scale(.92)}
   setInterval(function(){ reg(); check(false); paint(); }, 30e3);
   document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'visible'){ reg(); check(false); paint(); } });
   window.addEventListener('online', function(){ reg(true); check(true); });
+})();
+</script>
+<script id="gg052want">
+/* 📦 GG0412FR052 (مالک کا حکم — «GG کھاتہ میں بھی فروٹ منڈی والا نظام»): پرانا «UID بھیجیں (واٹس ایپ) → کوڈ» ختم —
+   لاگ اِن کا سبز بٹن اور ایپ کے اندر «📄 سبسکرپشن» میں «📦 پیکج منگوائیں» → پیکج چنیں (1 / 3 / 6 مہینے، 1 سال، لائف ٹائم؛ قیمت ہیلپ ڈیسک کی
+   `meta/cfg.licPrices` سے) → سرور `/aioid op want` اسی GG ID پر → ہیلپ ڈیسک «کھاتہ بک» ٹیب میں «📩 پیکج کی درخواستیں» → مالک چالو کرے → یہ فون خود (ggIdCheck)۔
+   صرف ڈائریکٹ (ویب) ایپ — Google Play والی ایپ میں قیمت / یہ کارڈ کبھی نہیں (Play Billing)۔ */
+(function(){
+  var W = 'https://aio-pos-verify.pbtcodelabs.workers.dev';
+  var CFGU = 'https://firestore.googleapis.com/v1/projects/pbt-help-desk/databases/(default)/documents/meta/cfg?mask.fieldPaths=licPrices';
+  var PS = [['dg-1m', '1 مہینہ'], ['dg-3m', '3 مہینے'], ['dg-6m', '6 مہینے'], ['dg-1y', '1 سال'], ['dg-life', '♾️ لائف ٹائم']];
+  var K = "font-family:'Jameel Noori Nastaleeq','Noto Nastaliq Urdu',serif;";
+  var PR = null;
+  function play(){ try{ return typeof dgIsPlayApp === 'function' && dgIsPlayApp(); }catch(e){ return false; } }
+  function me(){ try{ return (window.ggIdMe && window.ggIdMe()) || {}; }catch(e){ return {}; } }
+  function E(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function num(v){ return Number(String(v || '').replace(/[^0-9]/g, '')) || 0; }
+  function prices(){ if(PR) return Promise.resolve(PR);
+    return fetch(CFGU).then(function(r){ return r.json(); }).then(function(j){ var f = (((j || {}).fields || {}).licPrices || {}).mapValue; f = (f && f.fields) || {}; var o = {}; PS.forEach(function(p){ var v = f[p[0]]; if(v) o[p[0]] = num(v.stringValue || v.integerValue || v.doubleValue); }); PR = o; return o; }).catch(function(){ return {}; }); }
+  window.ggWantOpen = function(){
+    if(play()){ try{ dgPlayOpenPlans(); }catch(e){} return; }
+    var sp = 'dg-1m', pr = PR || {};
+    var o0 = document.getElementById('ggWantOv'); if(o0) o0.remove();
+    var o = document.createElement('div'); o.id = 'ggWantOv';
+    o.style.cssText = 'position:fixed;inset:0;z-index:2147483600;background:rgba(15,23,42,.72);display:flex;align-items:center;justify-content:center;padding:14px';
+    function chip(on){ return 'padding:8px 4px;border-radius:10px;font-weight:800;font-size:14px;cursor:pointer;border:2px solid ' + (on ? '#b45309;background:#fef3c7;color:#7c2d12' : '#e2e8f0;background:#fff;color:#334155') + ';' + K; }
+    function draw(msg){
+      var m = me(), a = pr[sp] || 0, w0 = m.want;
+      o.innerHTML = '<div dir="rtl" style="background:#fffbeb;border:2px solid #f59e0b;border-radius:18px;max-width:400px;width:100%;padding:14px 12px;' + K + '">'
+        + '<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:19px;color:#7c2d12">📦 پیکج منگوائیں</b><button type="button" data-x="1" style="padding:2px 10px;border:0;border-radius:8px;background:#fee2e2;color:#b91c1c;font-size:16px;cursor:pointer">✕</button></div>'
+        + '<div style="font-size:13px;color:#475569;margin:2px 0 8px">🆔 GG ID: <b dir="ltr" style="font-family:Arial,sans-serif">' + E(m.id || '—') + '</b></div>'
+        + '<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px">' + PS.map(function(p){ return '<button type="button" data-wp="' + p[0] + '" style="' + chip(sp === p[0]) + (p[0] === 'dg-life' ? 'grid-column:1/-1;' : '') + '">' + p[1] + (pr[p[0]] ? '<br><small style="font-family:Arial,sans-serif">Rs ' + pr[p[0]].toLocaleString('en-US') + '</small>' : '') + '</button>'; }).join('') + '</div>'
+        + (a ? '<div style="margin-top:8px;font-weight:900;font-size:19px;color:#047857">💰 رقم: <span style="font-family:Arial,sans-serif">Rs ' + a.toLocaleString('en-US') + '</span></div>' : '')
+        + '<button type="button" id="ggWantGo" style="margin-top:10px;width:100%;padding:11px;border:0;border-radius:12px;background:#16a34a;color:#fff;font-size:17px;font-weight:900;cursor:pointer;' + K + '">✅ یہ پیکج منگوائیں</button>'
+        + '<div style="margin-top:6px;font-size:12px;color:#64748b;line-height:1.8">چلتا پیکج ہو تو بھی منگوا سکتے ہیں — باقی دن ضائع نہیں ہوں گے، نئے پیکج میں جمع۔</div>'
+        + (msg ? '<div style="margin-top:8px;font-size:14px;line-height:1.9">' + msg + '</div>' : (w0 && w0.pkg ? '<div style="margin-top:8px;font-size:13px;color:#475569">📨 پچھلی درخواست بھیجی جا چکی ہے — منظوری پر یہ فون خود چالو ہو جائے گا۔</div>' : ''))
+        + '</div>';
+      o.querySelector('[data-x]').onclick = function(){ o.remove(); };
+      [].forEach.call(o.querySelectorAll('[data-wp]'), function(b){ b.onclick = function(){ sp = b.dataset.wp; draw(); }; });
+      o.querySelector('#ggWantGo').onclick = function(){
+        var m2 = me(); if(!m2.id || !m2.dev){ draw('📶 ابھی آپ کی GG ID نہیں بنی — انٹرنیٹ چالو کر کے تھوڑی دیر بعد دوبارہ دبائیں'); return; }
+        var b = this; b.disabled = true; b.textContent = '⏳ بھیجا جا رہا ہے…';
+        fetch(W + '/aioid', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ op: 'want', id: m2.id, dev: m2.dev, pkg: sp, amt: pr[sp] || 0 }) })
+          .then(function(r){ return r.json(); }).then(function(r){
+            if(r && r.ok){ try{ var x = JSON.parse(localStorage.getItem('gg_id_v1') || '{}'); x.want = { pkg: sp, at: Date.now(), amt: pr[sp] || 0 }; localStorage.setItem('gg_id_v1', JSON.stringify(x)); }catch(e){}
+              var nm = (PS.filter(function(p){ return p[0] === sp; })[0] || [0, ''])[1];
+              draw('✅ <b>آپ کا پیکج منظوری کے لیے بھیج دیا گیا ہے</b><br>📦 ' + E(nm) + (pr[sp] ? ' · <b style="font-family:Arial,sans-serif">Rs ' + pr[sp].toLocaleString('en-US') + '</b>' : '') + '<br>رقم کی تصدیق کے بعد یہ فون خود چالو ہو جائے گا — کوئی کوڈ نہیں۔'); }
+            else draw('⚠️ نہیں جا سکا — دوبارہ کوشش کریں');
+          }).catch(function(){ draw('📶 انٹرنیٹ نہیں — انٹرنیٹ چالو کر کے دوبارہ دبائیں'); });
+      };
+    }
+    draw(); document.body.appendChild(o);
+    prices().then(function(p){ pr = p || {}; if(document.body.contains(o) && !o.querySelector('#ggWantGo').disabled) draw(); });
+  };
+  /* پرانا «UID بھیجیں» → پیکج کارڈ */
+  window.sendUidToDeveloper = function(){ window.ggWantOpen(); };
+  function fix(){
+    if(play()) return;
+    [].forEach.call(document.querySelectorAll('button[onclick="sendUidToDeveloper()"]'), function(b){ if(b.dataset.gg52) return; b.dataset.gg52 = 1; b.innerHTML = '📦 پیکج منگوائیں'; b.style.background = 'linear-gradient(135deg,#f59e0b,#d97706)'; });
+    var box = document.querySelector('.lock-id-box'); if(box && !box.dataset.gg52){ box.dataset.gg52 = 1;
+      var l = box.querySelector('.lock-id-lbl'); if(l) l.textContent = 'آپ کی GG ID';
+      [].forEach.call(box.children, function(c){ var t = c.textContent || ''; if(/Send this ID to us|میسج سینڈ کرنے سے پہلے/.test(t)) c.style.display = 'none'; });
+      var h = document.createElement('div'); h.dir = 'rtl'; h.style.cssText = 'font-size:12px;color:#475569;font-weight:700;margin-top:6px;line-height:1.8;' + K;
+      h.textContent = 'پیکج کے لیے «📦 پیکج منگوائیں» دبائیں — درخواست اسی ID کے ساتھ خود پہنچ جاتی ہے، منظوری پر ایپ خود چالو۔'; var v = box.querySelector('#user-id-display'); if(v) v.insertAdjacentElement('afterend', h); }
+    /* لاگ اِن کے WhatsApp / Gmail / SMS (پرانا UID والا پیغام) ختم — مدد نیچے پیلا Help Desk */
+    [].forEach.call(document.querySelectorAll('.dev-contact-btn'), function(b){ var r = b.parentNode; if(r && r.style.display !== 'none') r.style.display = 'none'; });
+    window.openDevWA = function(){ window.ggWantOpen(); };
+    [].forEach.call(document.querySelectorAll('button[onclick="pkCopyUserId()"]'), function(b){ if(!b.dataset.gg52){ b.dataset.gg52 = 1; b.textContent = '📋 ID کاپی کریں'; } });
+    var rb = document.querySelector('button.dg-direct-only[onclick="dgAdmRefreshSub()"]');
+    if(rb && !document.getElementById('ggWantAdm')){ var b2 = document.createElement('button'); b2.id = 'ggWantAdm'; b2.className = 'btn-unlock dg-direct-only'; b2.style.cssText = 'background:#ea580c;margin:0 0 10px'; b2.textContent = '📦 پیکج منگوائیں — چلتے پیکج میں بھی'; b2.onclick = function(){ window.ggWantOpen(); }; rb.parentNode.insertBefore(b2, rb); }
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fix); else fix();
+  setInterval(fix, 3000);
 })();
 </script>
 <script id="gg049hd">
