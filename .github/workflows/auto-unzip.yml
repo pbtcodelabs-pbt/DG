@@ -24,7 +24,7 @@ jobs:
           for z in $(find . -path ./.git -prune -o -type f -iname '*.zip' -print); do
             name=$(basename "$z")
             case "$name" in
-              DG*)
+              DG*|GG*)   # GG#055 → GG055.zip (ہیلپ ڈیسک کا پری فکس GG) — پہلے رد ہو کر حذف
                 echo "OK $name"
                 rm -rf /tmp/x
                 mkdir /tmp/x
