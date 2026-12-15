@@ -7496,7 +7496,7 @@ textarea.adm-inp{resize:none;height:90px;line-height:1.5}
   // 3) App version tag (shown under the Online/Offline indicator)
   // ورژن بیج فارمولا: DG + دن(DD) + مہینہ-3-حروف-انگریزی + دن-ہفتہ-2-حروف-انگریزی(SU/MO/TU/WE/TH/FR/SA) + وقت(HHMM) + AM/PM — سب انگریزی/ہندسے، بغیر سپیس، بغیر اردو۔
   // ہر نئی بلڈ پر یہاں تازہ ترین ٹائم سٹیمپ کے ساتھ اپڈیٹ کریں (ٹھیک اُسی طرح جیسے sw.js کے CACHE_NAME میں)۔
-  var PK_APP_VERSION = 'GG#053';
+  var PK_APP_VERSION = 'GG#055';
   document.addEventListener('DOMContentLoaded', function(){
     var v = document.getElementById('pk-app-version');
     if (v) v.textContent = PK_APP_VERSION;
@@ -8035,6 +8035,16 @@ textarea.adm-inp{resize:none;height:90px;line-height:1.5}
 #hx-view .hx-line{align-items:center}
 #hx-view .hx-line .hx-btn{height:42px}
 #hx-view .hx-line .hx-in,#hx-view input.hx-in[type=text]:not([inputmode]){height:42px}
+/* GG#054 (#692): تین دس دن کے خانے — ہر خانے کا الگ بجٹ */
+.hx-ph{margin:8px 0 10px;border:2px solid #cbd5e1;border-radius:14px;padding:5px 4px 3px;background:rgba(255,255,255,.75)}
+.hx-ph.cur{border-color:#2563eb;box-shadow:0 0 0 2px rgba(37,99,235,.15)}
+.hx-phh{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:2px 6px 4px}
+.hx-phh .pt{font-size:17px;color:#0f172a;line-height:1.7}
+.hx-phh .pd{font-family:Arial;font-size:11.5px;font-weight:700;color:#64748b;direction:ltr}
+.hx-phs{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:0 2px 6px}
+.hx-phs>div{text-align:center;border-radius:10px;padding:2px 2px 4px;background:#f1f5f9}
+.hx-phs small{display:block;font-size:13.5px;color:#64748b;line-height:1.6}
+.hx-phs b{display:block;font-family:Arial;font-size:14px;font-weight:900;direction:ltr}
 #hx-form-card.editing{box-shadow:0 0 0 2px #f59e0b,0 6px 14px rgba(245,158,11,.25)!important}
 #hx-form-title{font-size:16px;color:#b45309;margin-bottom:2px}
 .hx-edit{box-shadow:0 2px 4px rgba(4,120,87,.18),inset 0 1px 0 #fff;background:linear-gradient(180deg,#f0fdf4,#d1fae5)}
@@ -8085,11 +8095,16 @@ textarea.adm-inp{resize:none;height:90px;line-height:1.5}
       </div>
       <div id="hx-bud-form" style="margin-top:8px">
         <div class="hx-row">
-          <div style="flex:1.1"><label class="hx-lbl">کل بجٹ (روپے)</label><input id="hx-bud-amt" class="hx-in" type="text" inputmode="numeric" placeholder="30000" oninput="this.value=this.value.replace(/[^0-9]/g,'')" dir="ltr"></div>
+          <div style="flex:1.1"><label class="hx-lbl">کل بجٹ (روپے)</label><input id="hx-bud-amt" class="hx-in" type="text" inputmode="numeric" placeholder="30000" oninput="this.value=this.value.replace(/[^0-9]/g,'');hxBudSplit(true)" dir="ltr"></div>
         </div>
         <div class="hx-row">
-          <div><label class="hx-lbl">کب سے</label><input id="hx-bud-from" class="hx-in" type="date" dir="ltr"></div>
-          <div><label class="hx-lbl">کب تک</label><input id="hx-bud-to" class="hx-in" type="date" dir="ltr"></div>
+          <div><label class="hx-lbl">کب سے</label><input id="hx-bud-from" class="hx-in" type="date" dir="ltr" onchange="hxBudSplit()"></div>
+          <div><label class="hx-lbl">کب تک</label><input id="hx-bud-to" class="hx-in" type="date" dir="ltr" onchange="hxBudSplit()"></div>
+        </div>
+        <div class="hx-row">
+          <div id="hx-bp-w1"><label class="hx-lbl">پہلے 10 دن کا بجٹ</label><input id="hx-bud-p1" class="hx-in" type="text" inputmode="numeric" oninput="this.value=this.value.replace(/[^0-9]/g,'');hxBudPart()" dir="ltr"></div>
+          <div id="hx-bp-w2"><label class="hx-lbl">دوسرے 10 دن کا بجٹ</label><input id="hx-bud-p2" class="hx-in" type="text" inputmode="numeric" oninput="this.value=this.value.replace(/[^0-9]/g,'');hxBudPart()" dir="ltr"></div>
+          <div id="hx-bp-w3"><label class="hx-lbl">تیسرے 10 دن کا بجٹ</label><input id="hx-bud-p3" class="hx-in" type="text" inputmode="numeric" oninput="this.value=this.value.replace(/[^0-9]/g,'');hxBudPart()" dir="ltr"></div>
         </div>
         <button class="hx-btn" onclick="hxSaveBudget()">✅ بجٹ محفوظ کریں</button>
       </div>
@@ -8111,6 +8126,17 @@ textarea.adm-inp{resize:none;height:90px;line-height:1.5}
         </div>
         <div style="display:none"><span id="hx-t-days"></span></div>
         <div id="hx-t-msg" style="display:none"></div>
+      </div>
+      <!-- GG#055: بجٹ میں رقم شامل کریں -->
+      <div id="hx-add-box" style="display:none;margin-top:8px">
+        <button class="hx-btn gray" id="hx-add-toggle" onclick="hxToggleAdd()">➕ بجٹ میں رقم شامل کریں</button>
+        <div id="hx-add-form" style="display:none;margin-top:8px">
+          <div class="hx-row">
+            <div style="flex:1"><label class="hx-lbl">کتنی رقم بڑھانی ہے</label><input id="hx-add-amt" class="hx-in" type="text" inputmode="numeric" placeholder="5000" oninput="this.value=this.value.replace(/[^0-9]/g,'')" dir="ltr"></div>
+            <div style="flex:1"><label class="hx-lbl">کس 10 دن میں</label><select id="hx-add-ph" class="hx-in"></select></div>
+          </div>
+          <button class="hx-btn" onclick="hxAddFunds()">✅ رقم شامل کریں</button>
+        </div>
       </div>
     </div>
 
@@ -8186,20 +8212,51 @@ textarea.adm-inp{resize:none;height:90px;line-height:1.5}
   })();
   window.hxReload=function(){ load(); if(isOpen()) render(); };
 
+  // ---------- تین دس دن کے خانے (GG#054) ----------
+  function addDays(s,n){ var d=pd(s); d.setDate(d.getDate()+n); return ds(d); }
+  var PH_NAMES=['پہلے 10 دن','دوسرے 10 دن','تیسرے 10 دن'];
+  function phaseCount(from,to){ if(!from||!to||to<from) return 1; var n=dd(from,to)+1; return n>20?3:(n>10?2:1); }
+  function splitEven(total,n){ var base=Math.floor(total/n), a=[]; for(var i=0;i<3;i++) a.push(i<n?base:0); a[n-1]+=total-base*n; return a; }
+  function partsOf(b){
+    var n=phaseCount(b.from,b.to);
+    if(Array.isArray(b.parts) && b.parts.length===3){ var a=b.parts.map(function(x){ return Math.max(0,Math.round(+x||0)); }); for(var i=n;i<3;i++) a[i]=0; return a; }
+    return splitEven(b.amount,n);   // پرانا بجٹ (بغیر حصوں کے): برابر تقسیم
+  }
+  function phasesOf(b){
+    var n=phaseCount(b.from,b.to), pa=partsOf(b), out=[];
+    for(var i=0;i<n;i++){
+      var f=addDays(b.from,10*i), t=(i===2||addDays(b.from,10*i+9)>b.to)?b.to:addDays(b.from,10*i+9);
+      out.push({i:i, name:PH_NAMES[i], from:f, to:t, days:dd(f,t)+1, amount:pa[i]});
+    }
+    return out;
+  }
+  function shortDate(s){ var a=s.split('-'); return a[2]+'-'+a[1]; }
+
   // ---------- حساب ----------
   function calc(){
     var b=S.budget, t=today();
     var list=S.entries.slice().sort(function(x,y){ return x.date<y.date?-1:x.date>y.date?1:(x.ts-y.ts); });
     if(!b) return {list:list, none:true};
     var inP=list.filter(function(e){ return e.date>=b.from && e.date<=b.to; });
-    var spent=0, before=0, onDay=0;
-    inP.forEach(function(e){ spent+=e.amount; if(e.date<t) before+=e.amount; if(e.date===t) onDay+=e.amount; });
+    var spent=0, onDay=0;
+    inP.forEach(function(e){ spent+=e.amount; if(e.date===t) onDay+=e.amount; });
     var total=dd(b.from,b.to)+1;
     var left=t<b.from ? total : (t>b.to ? 0 : dd(t,b.to)+1);   // آج سمیت باقی دن
-    var todayBudget = t<b.from ? b.amount/total : (left>0 ? (b.amount-before)/left : 0);
-    var after=Math.max(0,left-1);
-    var next = after>0 ? (b.amount-spent)/after : null;
-    return {list:list, inP:inP, b:b, spent:spent, remaining:b.amount-spent, onDay:onDay, todayBudget:todayBudget, left:left, next:next, total:total, notStarted:t<b.from, ended:t>b.to};
+    // GG#054: تین دس دن کے خانے — آج کا بجٹ اور آگے روزانہ اسی خانے کے بجٹ سے نکلتا ہے جس میں آج ہے
+    var phases=phasesOf(b);
+    phases.forEach(function(p){ p.entries=inP.filter(function(e){ return e.date>=p.from && e.date<=p.to; }); p.spent=0; p.entries.forEach(function(e){ p.spent+=e.amount; }); p.remaining=p.amount-p.spent; p.cur = t>=p.from && t<=p.to; });
+    var ci = t<b.from ? 0 : phases.findIndex(function(p){ return p.cur; });
+    var todayBudget=0, next=null;
+    if(ci>=0){
+      var cp=phases[ci], pbefore=0;
+      cp.entries.forEach(function(e){ if(e.date<t) pbefore+=e.amount; });
+      var pleft = t<cp.from ? cp.days : dd(t,cp.to)+1;
+      todayBudget = t<cp.from ? cp.amount/cp.days : (cp.amount-pbefore)/pleft;
+      var after=Math.max(0,pleft-1);
+      if(after>0) next=(cp.amount-cp.spent)/after;
+      else if(phases[ci+1]) next=phases[ci+1].amount/phases[ci+1].days;
+    }
+    return {list:list, inP:inP, b:b, spent:spent, remaining:b.amount-spent, onDay:onDay, todayBudget:todayBudget, left:left, next:next, total:total, notStarted:t<b.from, ended:t>b.to, phases:phases};
   }
 
   // ---------- دکھانا ----------
@@ -8210,8 +8267,9 @@ textarea.adm-inp{resize:none;height:90px;line-height:1.5}
     $('hx-bud-sum').innerHTML = b ? '<span dir="ltr" style="font-family:Arial;font-weight:800;color:#0f172a">'+rs(b.amount)+'</span> · <span dir="ltr" style="font-family:Arial;font-size:12px">'+showDate(b.from).split(' ')[0].slice(0,5)+' → '+showDate(b.to).split(' ')[0].slice(0,5)+'</span> · '+c.left+' دن باقی' : 'ابھی بجٹ نہیں لگایا — ٹیپ کریں';
     if(c.none){
       $('hx-s-total').textContent='—'; $('hx-s-spent').textContent=rs(S.entries.reduce(function(a,e){return a+e.amount;},0)); $('hx-s-left').textContent='—';
-      $('hx-today-box').style.display='none';
+      $('hx-today-box').style.display='none'; $('hx-add-box').style.display='none';
     } else {
+      $('hx-add-box').style.display='block'; fillAddPhases(c);
       $('hx-s-total').textContent=rs(b.amount);
       $('hx-s-spent').textContent=rs(c.spent);
       $('hx-s-left').textContent=rs(c.remaining);
@@ -8233,22 +8291,36 @@ textarea.adm-inp{resize:none;height:90px;line-height:1.5}
     }
 
     // ریکارڈ — ہر ایک الگ ابھرا ہوا کارڈ
-    var rows=showAll||c.none ? c.list : c.inP, tb=$('hx-tbody'), h='';
-    var bal = (!c.none && !showAll) ? b.amount : null, lastDay=null, dayTot={}, z=0;
-    rows.forEach(function(e){ dayTot[e.date]=(dayTot[e.date]||0)+e.amount; });
-    rows.forEach(function(e){
-      if(e.date!==lastDay){
-        lastDay=e.date; z=0;
-        h+='<div class="hx-dayrow'+(e.date===today()?' td':'')+'"><span>📅 <span class="ar">'+showDate(e.date).split(' ')[0]+'</span> '+DAYS[pd(e.date).getDay()]+(e.date===today()?' — آج':'')+'</span><span>دن کا خرچ: <b class="ar">'+rs(dayTot[e.date])+'</b></span></div>';
-      }
-      var before=bal, after = bal===null ? null : bal-e.amount;
-      if(bal!==null) bal=after;
-      h+='<div class="hx-r hx-card3 '+((z++%2)?'zb':'za')+'" onclick="hxEdit('+e.id+')">'
-        +'<span class="nt">'+(e.note?esc(e.note):'<i>خرچ</i>')+'</span>'
-        +'<span class="n">'+(before===null?'—':rs(before))+'</span>'
-        +'<span class="n red">'+rs(e.amount)+'</span>'
-        +'<span class="n '+(after!==null&&after<0?'hx-neg':'grn')+'">'+(after===null?'—':rs(after))+'</span></div>';
-    });
+    var tb=$('hx-tbody'), h='';
+    function rowsHtml(rows, startBal){
+      var bal=startBal, lastDay=null, dayTot={}, z=0, o='';
+      rows.forEach(function(e){ dayTot[e.date]=(dayTot[e.date]||0)+e.amount; });
+      rows.forEach(function(e){
+        if(e.date!==lastDay){
+          lastDay=e.date; z=0;
+          o+='<div class="hx-dayrow'+(e.date===today()?' td':'')+'"><span>📅 <span class="ar">'+showDate(e.date).split(' ')[0]+'</span> '+DAYS[pd(e.date).getDay()]+(e.date===today()?' — آج':'')+'</span><span>دن کا خرچ: <b class="ar">'+rs(dayTot[e.date])+'</b></span></div>';
+        }
+        var before=bal, after = bal===null ? null : bal-e.amount;
+        if(bal!==null) bal=after;
+        o+='<div class="hx-r hx-card3 '+((z++%2)?'zb':'za')+'" onclick="hxEdit('+e.id+')">'
+          +'<span class="nt">'+(e.note?esc(e.note):'<i>خرچ</i>')+'</span>'
+          +'<span class="n">'+(before===null?'—':rs(before))+'</span>'
+          +'<span class="n red">'+rs(e.amount)+'</span>'
+          +'<span class="n '+(after!==null&&after<0?'hx-neg':'grn')+'">'+(after===null?'—':rs(after))+'</span></div>';
+      });
+      return o;
+    }
+    if(!c.none && !showAll){
+      // GG#054 (#692): تین خانے — ہر خانے کا اپنا بجٹ، خرچ اسی میں سے مائنس
+      c.phases.forEach(function(p){
+        h+='<div class="hx-ph'+(p.cur?' cur':'')+'"><div class="hx-phh"><span class="pt">📦 '+p.name+(p.cur?' — اب':'')+'</span><span class="pd">'+shortDate(p.from)+' → '+shortDate(p.to)+' · '+p.days+'d</span></div>'
+          +'<div class="hx-phs"><div><small>بجٹ</small><b style="color:#0f766e">'+rs(p.amount)+'</b></div><div><small>خرچ ہو چکا</small><b style="color:#dc2626">'+rs(p.spent)+'</b></div><div><small>باقی</small><b style="color:'+(p.remaining<0?'#dc2626':'#1d4ed8')+'">'+rs(p.remaining)+'</b></div></div>'
+          +(p.entries.length ? rowsHtml(p.entries, p.amount) : '<div class="hx-empty" style="padding:6px">ابھی کوئی خرچ نہیں</div>')+'</div>';
+      });
+      if(!c.inP.length) h='<div class="hx-empty">ابھی کوئی خرچ نہیں لکھا گیا</div>'+h;
+    } else {
+      h=rowsHtml(c.list, null);
+    }
     tb.innerHTML = h || '<div class="hx-empty">ابھی کوئی خرچ نہیں لکھا گیا</div>';
     $('hx-all-btn').textContent = showAll ? '📋 صرف اس بجٹ کی' : '📜 پرانی انٹریاں بھی';
     $('hx-all-btn').style.display = c.none ? 'none' : 'inline-block';
@@ -8256,21 +8328,66 @@ textarea.adm-inp{resize:none;height:90px;line-height:1.5}
   function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
 
   // ---------- بجٹ ----------
+  var budManual=false;
+  function formN(){ return phaseCount($('hx-bud-from').value,$('hx-bud-to').value); }
+  function showPartInputs(){ var n=formN(); for(var i=1;i<=3;i++) $('hx-bp-w'+i).style.display = i<=n ? '' : 'none'; }
+  // کل بجٹ لکھیں تو تینوں خانوں میں برابر بٹ جاتا ہے؛ کسی خانے کو خود لکھیں تو کل بجٹ ان کا جمع بن جاتا ہے
+  window.hxBudSplit=function(force){
+    showPartInputs();
+    if(force===true) budManual=false;
+    if(budManual) { hxBudPart(); return; }
+    var a=parseInt($('hx-bud-amt').value,10)||0, n=formN(), p=splitEven(a,n);
+    for(var i=1;i<=3;i++) $('hx-bud-p'+i).value = (a&&i<=n) ? p[i-1] : '';
+  };
+  window.hxBudPart=function(){
+    budManual=true; var n=formN(), sum=0;
+    for(var i=1;i<=n;i++) sum+=parseInt($('hx-bud-p'+i).value,10)||0;
+    $('hx-bud-amt').value = sum ? sum : '';
+  };
   function fillBudgetForm(){
     var b=S.budget, n=new Date();
     $('hx-bud-amt').value = b ? b.amount : '';
     $('hx-bud-from').value = b ? b.from : ds(new Date(n.getFullYear(), n.getMonth(), 1));
     $('hx-bud-to').value = b ? b.to : ds(new Date(n.getFullYear(), n.getMonth()+1, 0));
+    budManual=false; var pa=b?partsOf(b):[0,0,0];
+    for(var i=1;i<=3;i++) $('hx-bud-p'+i).value = b ? pa[i-1] : '';
+    showPartInputs();
     var open = !b || today()>b.to;
     $('hx-bud-form').style.display = open?'block':'none'; $('hx-bud-arrow').textContent = open?'▴':'▾';
   }
+  // ---------- GG#055: بجٹ میں رقم شامل کرنا — آج کا اور آگے کا روزانہ بجٹ فوراً ایڈجسٹ ----------
+  function fillAddPhases(c){
+    var sel=$('hx-add-ph'); if(!sel||!c||c.none) return;
+    var keep=sel.value, h='', def=0;
+    c.phases.forEach(function(p,i){ if(p.cur) def=i; h+='<option value="'+i+'">'+p.name+(p.cur?' (اب)':'')+'</option>'; });
+    if(c.ended) def=c.phases.length-1;
+    sel.innerHTML=h; sel.value = (keep!=='' && +keep<c.phases.length) ? keep : String(def);
+  }
+  window.hxToggleAdd=function(){ var f=$('hx-add-form'), o=f.style.display==='none'; f.style.display=o?'block':'none'; if(o) setTimeout(function(){ $('hx-add-amt').focus(); },50); };
+  window.hxAddFunds=function(){
+    var b=S.budget; if(!b){ alert('پہلے بجٹ لگائیں'); return; }
+    var a=parseInt($('hx-add-amt').value,10);
+    if(!a||a<=0){ alert('بڑھانے والی رقم لکھیں'); return; }
+    var idx=parseInt($('hx-add-ph').value,10)||0, pa=partsOf(b).slice(), n=phaseCount(b.from,b.to);
+    if(idx>=n) idx=n-1;
+    pa[idx]+=a;
+    var sum=0; for(var i=0;i<3;i++) sum+=pa[i];
+    var adds=Array.isArray(b.adds)?b.adds.slice():[]; adds.push({date:today(), phase:idx, amount:a});
+    S.budget={amount:sum, from:b.from, to:b.to, parts:pa, adds:adds};
+    save(); fillBudgetForm(); $('hx-add-amt').value=''; $('hx-add-form').style.display='none'; render();
+    var c=calc();
+    if(typeof pkToast==='function') pkToast('✅ '+rs(a)+' بجٹ میں شامل — آج کا بجٹ اب '+rs(c.todayBudget));
+  };
   window.hxToggleBudget=function(){ var f=$('hx-bud-form'), o=f.style.display==='none'; f.style.display=o?'block':'none'; $('hx-bud-arrow').textContent=o?'▴':'▾'; };
   window.hxSaveBudget=function(){
     var a=parseInt($('hx-bud-amt').value,10), f=$('hx-bud-from').value, t=$('hx-bud-to').value;
     if(!a||a<=0){ alert('بجٹ کی رقم لکھیں'); return; }
     if(!f||!t){ alert('دونوں تاریخیں منتخب کریں'); return; }
     if(t<f){ alert('"کب تک" والی تاریخ "کب سے" کے بعد ہونی چاہیے'); return; }
-    S.budget={amount:a, from:f, to:t}; save(); fillBudgetForm(); render();
+    var n=phaseCount(f,t), parts=[0,0,0], sum=0;
+    for(var i=0;i<n;i++){ parts[i]=parseInt($('hx-bud-p'+(i+1)).value,10)||0; sum+=parts[i]; }
+    if(sum<=0){ parts=splitEven(a,n); sum=a; }
+    S.budget={amount:sum, from:f, to:t, parts:parts}; save(); fillBudgetForm(); render();
     if(typeof pkToast==='function') pkToast('✅ بجٹ محفوظ ہو گیا');
   };
 
@@ -8563,14 +8680,16 @@ div:has(> div > #filter-select){display:none!important}
 #dg2c .tools input,#dg2c .tools select{width:100%;box-sizing:border-box;border:1.5px solid #e2e8f0;border-radius:10px;padding:7px 8px;font:inherit;font-size:13px;font-weight:800;background:#f8fafc;color:#0f172a;min-width:0}
 #dg2c .body{padding:0 6px 6px;display:flex;flex-direction:column;gap:6px}
 #dg2c .body{gap:8px}
-#dg2c .cd{display:flex;align-items:stretch;gap:0;height:36px;box-sizing:border-box;border-radius:6px;padding:0;overflow:hidden;direction:ltr;border:1px solid transparent;cursor:pointer;color:#fff}
-#dg2c .col.get .cd{background:#dc2626;border-color:#b91c1c}
-#dg2c .col.give .cd{background:#16a34a;border-color:#15803d}
-#dg2c .cd.z{background:#e2e8f0!important;border-color:#cbd5e1!important;color:#334155}
+#dg2c .cd{display:flex;align-items:stretch;gap:0;height:38px;box-sizing:border-box;border-radius:10px;padding:0;overflow:hidden;direction:ltr;border:2px solid transparent;cursor:pointer;color:#0f172a;background:#fff}
+#dg2c .col.get .cd{background:#fff;border-color:#dc2626}
+#dg2c .col.give .cd{background:#fff;border-color:#16a34a}
+#dg2c .cd.z{background:#fff!important;border-color:#94a3b8!important;color:#334155}
 #dg2c .cd .nm span{display:block;width:100%;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #dg2c .cd .nm{flex:1;min-width:0;display:flex;align-items:center;padding:0 7px;font-size:13px;font-weight:900;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#dg2c .cd .am{flex:none;display:flex;align-items:center;padding:0 7px;font:900 13px/1 Arial,Helvetica,sans-serif;direction:ltr;background:rgba(0,0,0,.25)}
-#dg2c .cd.z .am{background:#cbd5e1}
+#dg2c .cd .am{flex:none;display:flex;align-items:center;padding:0 7px;font:900 13px/1 Arial,Helvetica,sans-serif;direction:ltr;background:#fff}
+#dg2c .col.get .cd .am{color:#b91c1c}
+#dg2c .col.give .cd .am{color:#15803d}
+#dg2c .cd.z .am{background:#fff;color:#334155}
 #dg2c .zl{display:block;width:100%;border:1px dashed #94a3b8;border-radius:10px;background:#f8fafc;color:#475569;font:inherit;font-weight:800;font-size:12px;padding:7px 4px}
 #dg2c .em{text-align:center;color:#94a3b8;font-size:12.5px;font-weight:800;padding:14px 4px}
 @media (min-width:700px){#dg2c{gap:12px}#dg2c .body{display:grid;grid-template-columns:1fr 1fr;gap:8px}}
