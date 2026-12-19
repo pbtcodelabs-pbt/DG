@@ -1967,6 +1967,10 @@ select {
     <input type="number" id="entry-amount" class="form-inp" placeholder="0" dir="ltr" style="font-size:24px;font-weight:900;text-align:center">
     <label class="form-label">Note / Detail</label>
     <input type="text" id="entry-note" class="form-inp" placeholder="Type detail...">
+    <div class="entry-dt" id="entry-dt">
+      <div class="edt-top"><span class="edt-day" id="edt-day"></span><span class="edt-date" id="edt-date"></span></div>
+      <div class="edt-time" id="edt-time"></div>
+    </div>
     <div class="modal-btns">
       <button class="btn-secondary" onclick="closeModal('modal-entry')">Cancel</button>
       <button class="btn-primary" id="entry-save-btn" onclick="saveEntry()">Save</button>
@@ -4349,6 +4353,7 @@ function renderLedger(){
     return `<tr class="${isGot?'ledger-row-got':'ledger-row-gave'}">
       <td style="text-align:left;padding:5px 4px 5px 7px">
         <div class="tbl-date">${r.date}</div>
+        ${(r.day||r.time)?`<div class="tbl-dt"><span>${r.day||''}</span>${r.day&&r.time?' • ':''}<span dir="ltr">${r.time||''}</span></div>`:''}
     <div class="tbl-note">${r.note||'Entry'}</div>
         <span class="tbl-type-badge ${isGot?'badge-got':'badge-gave'}">${isGot?'Received ✓':'Paid ✓'}</span>
       </td>
@@ -4555,18 +4560,36 @@ function showEntryModal(type){
   document.getElementById('entry-note').value='';
   document.getElementById('entry-save-btn').style.background=type==='got'?'#16a34a':'#dc2626';
   document.getElementById('modal-entry').style.display='flex';
+  _ggEntryTick(); clearInterval(window._ggEntryT); window._ggEntryT=setInterval(_ggEntryTick,1000); // دن، تاریخ اور وقت ہر سیکنڈ تازہ
   setTimeout(()=>document.getElementById('entry-amount').focus(),100);
+}
+// ⏰ GG#057: دن + تاریخ + وقت (انٹری کی ونڈو میں بڑا دکھتا ہے اور انٹری میں محفوظ ہوتا ہے)
+const _ggDays=['اتوار','پیر','منگل','بدھ','جمعرات','جمعہ','ہفتہ'];
+function _ggDT(d){
+  d=d||new Date();
+  let h=d.getHours(); const m=d.getMinutes(), ap=h>=12?'PM':'AM';
+  h=h%12; if(h===0) h=12;
+  return {day:_ggDays[d.getDay()], date:d.toLocaleDateString('en-GB'), time:(h<10?'0'+h:''+h)+':'+(m<10?'0'+m:''+m)+' '+ap};
+}
+function _ggEntryTick(){
+  const box=document.getElementById('modal-entry');
+  if(!box||box.style.display==='none'){ clearInterval(window._ggEntryT); return; }
+  const x=_ggDT();
+  const a=document.getElementById('edt-day'), b=document.getElementById('edt-date'), c=document.getElementById('edt-time');
+  if(a) a.textContent=x.day; if(b) b.textContent=x.date; if(c) c.textContent=x.time;
 }
 function saveEntry(){
   const amt=parseFloat(document.getElementById('entry-amount').value);
   if(!amt||amt<=0){ alert('Enter a valid amount'); return; }
   const note=document.getElementById('entry-note').value.trim()||(entryType==='got'?'Received':'Paid');
   const phone=records.find(r=>r.name.trim()===currentCustomer&&r.phone)?.phone||'';
-  const rec={id:Date.now(),name:currentCustomer,phone,type:entryType,amount:amt,note,date:new Date().toLocaleDateString('en-GB')};
+  const _dt=_ggDT();
+  const rec={id:Date.now(),name:currentCustomer,phone,type:entryType,amount:amt,note,date:_dt.date,day:_dt.day,time:_dt.time};
   records.push(rec);
   saveData(); renderLedger();
   closeModal('modal-entry');
-  openPoster(rec.id); // لین دین محفوظ ہوتے ہی پوسٹر تیار — WhatsApp کے لیے
+  clearInterval(window._ggEntryT);
+  // GG#057: پوسٹر اب خود بخود نہیں کھلتا — ضرورت ہو تو انٹری کے ساتھ 🖼️ دبائیں
 }
 
 // ============================================================
@@ -4651,7 +4674,9 @@ function saveEditRecord(){
   if(!amt||amt<=0){ alert('Enter a valid amount'); return; }
   const note=document.getElementById('edit-rec-note').value.trim();
   const date=document.getElementById('edit-rec-date').value.trim();
-  records=records.map(r=>r.id===id?{...r,type:editRecType,amount:amt,note:note||r.note,date:date||r.date}:r);
+  const _dm=date.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/); let _newDay=null;
+  if(_dm){ const _dd=new Date(+_dm[3],+_dm[2]-1,+_dm[1]); if(!isNaN(_dd.getTime())) _newDay=_ggDays[_dd.getDay()]; }
+  records=records.map(r=>r.id===id?{...r,type:editRecType,amount:amt,note:note||r.note,date:date||r.date,...((_newDay&&r.day)?{day:_newDay}:{})}:r);
   saveData(); renderLedger(); renderStats(); renderList();
   closeModal('modal-edit-record');
 }
@@ -7497,7 +7522,7 @@ textarea.adm-inp{resize:none;height:90px;line-height:1.5}
   // 3) App version tag (shown under the Online/Offline indicator)
   // ورژن بیج فارمولا: DG + دن(DD) + مہینہ-3-حروف-انگریزی + دن-ہفتہ-2-حروف-انگریزی(SU/MO/TU/WE/TH/FR/SA) + وقت(HHMM) + AM/PM — سب انگریزی/ہندسے، بغیر سپیس، بغیر اردو۔
   // ہر نئی بلڈ پر یہاں تازہ ترین ٹائم سٹیمپ کے ساتھ اپڈیٹ کریں (ٹھیک اُسی طرح جیسے sw.js کے CACHE_NAME میں)۔
-  var PK_APP_VERSION = 'GG#056';
+  var PK_APP_VERSION = 'GG#057';
   document.addEventListener('DOMContentLoaded', function(){
     var v = document.getElementById('pk-app-version');
     if (v) v.textContent = PK_APP_VERSION;
@@ -9036,6 +9061,15 @@ html body .pbtPw686:active{transform:scale(.92)}
   setTimeout(function rt(){ run(); setTimeout(rt,60000); },7000);
 })();
 </script>
+<style id="gg057css">
+/* ⏰ GG#057 (مالک کا حکم، 19 دسمبر 2026 — Help Desk #752): نئی انٹری کی ونڈو میں دن + تاریخ + وقت بڑا نظر آتا ہے اور انٹری میں محفوظ ہوتا ہے؛ ادائیگی کے بعد پوسٹر خود نہیں کھلتا (🖼️ سے کھلتا ہے) */
+.entry-dt{margin:0 0 14px;padding:10px 8px 8px;border-radius:14px;background:linear-gradient(135deg,#eff6ff,#dbeafe);border:2px solid #93c5fd;text-align:center}
+.entry-dt .edt-top{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
+.entry-dt .edt-day{font-size:28px;font-weight:900;color:#1e3a8a;line-height:1.5}
+.entry-dt .edt-date{font-size:20px;font-weight:900;color:#1d4ed8;direction:ltr;font-family:Arial,sans-serif}
+.entry-dt .edt-time{font-size:38px;font-weight:900;color:#0f172a;direction:ltr;line-height:1.15;font-family:Arial,sans-serif;letter-spacing:1px}
+.tbl-dt{font-size:11px !important;font-weight:900;color:#1d4ed8;margin-top:1px;line-height:1.5}
+</style>
 <style id="gg056css">
 /* ☁️ GG#056 (مالک کا حکم، 16 دسمبر 2026 — مدرسہ MD#233 / سبزی منڈی SM#364 والا): ہوم کی اوپر پٹی میں گول گوگل ڈرائیو نشان — آج بیک اپ = سبز ✓؛ نہیں = سرخ ✕ + ہلکی چمک؛ دبائیں تو بیک اپ */
 #dgDriveDot{position:relative;flex:0 0 auto;width:30px;height:30px;min-width:30px;padding:0;border-radius:50%;background:#fff;border:2.5px solid #d93025;cursor:pointer;display:flex;align-items:center;justify-content:center;box-sizing:border-box}
