@@ -1,7 +1,8 @@
 <html lang="en" dir="ltr" style="--appfont: 'UrduNoori','Arial Narrow',Arial,sans-serif;"><head>
 <meta charset="UTF-8">
 <script>/* 🏠 GG#058 الگ گھر (PBT-PLAN کام 7، مالک کی منظوری 21 دسمبر 2026): نیا پتہ https://pbt-ggkhata.pages.dev/ (GG#059: نام GG Khata کے ساتھ؛ پرانا DG Khata ختم) — پل home.js میں؛ صرف DGKB:: کلیدیں + IndexedDB dgKhataSafe_v1 (dgKhatabookFS میں فولڈر کی اجازت ہے، وہ دوسرے پتے پر نہیں جا سکتی) */window.PBT_HOME_CFG={app:'DG',name:'GG Khatabook',host:'pbt-ggkhata.pages.dev',old:'https://pbtcodelabs-pbt.github.io/DG/',path:/^\/DG(\/|$)/i,tag:'ggKhataHome',own:function(k){return k.indexOf('DGKB::')===0;},must:[],dbs:['dgKhataSafe_v1'],optDbs:['dgKhataSafe_v1'],count:function(ls){try{var d=JSON.parse(ls['DGKB::easyKhataData']||'null');return Array.isArray(d)?d.length+' customers':'';}catch(e){return '';}}};</script>
-<script src="home.js?v=GG060"></script>
+<script src="home.js?v=GG061"></script>
+<script>/* 📱 GG#061: ایپ کس راستے سے کھلی — پہلی لوڈ کا referrer یاد رکھیں (دوبارہ لوڈ پر referrer نہیں ہوتا) */try{var _r=document.referrer||'';if(/^android-app:/.test(_r))sessionStorage.setItem('ggHowRef',_r);}catch(e){}</script>
 <script>
 // فائل کے نام کا وقت: DD + MM + دن(2 حرف) + گھنٹہ منٹ (12 گھنٹے) + AM/PM — مثال 1510TH0640AM
 window.ggStamp = function(){
@@ -1153,7 +1154,7 @@ select {
     <div id="pk-lock-strip" style="display:flex;justify-content:center">
       <div id="pk-lock-net-indicator" class="pk-online" onclick="dgDevTap()">
         <div id="pk-lock-net-row"><span id="pk-lock-net-dot"></span><span id="pk-lock-net-text">Online</span></div>
-        <span id="pk-lock-ver" dir="ltr">GG#060</span>
+        <span id="pk-lock-ver" dir="ltr">GG#061</span>
       </div>
     </div>
     <div class="lock-body">
@@ -1270,7 +1271,7 @@ select {
       <div style="flex:1"></div>
       <div id="pk-net-indicator" class="pk-online" onclick="dgDevTap()">
         <div id="pk-net-row"><span id="pk-net-dot"></span><span id="pk-net-text">Online</span></div>
-        <div id="pk-app-version" dir="ltr">GG#060</div>
+        <div id="pk-app-version" dir="ltr">GG#061</div>
       </div>
       <div style="flex:1"></div>
       <div style="display:flex;gap:5px">
@@ -7524,7 +7525,7 @@ textarea.adm-inp{resize:none;height:90px;line-height:1.5}
   // 3) App version tag (shown under the Online/Offline indicator)
   // ورژن بیج فارمولا: DG + دن(DD) + مہینہ-3-حروف-انگریزی + دن-ہفتہ-2-حروف-انگریزی(SU/MO/TU/WE/TH/FR/SA) + وقت(HHMM) + AM/PM — سب انگریزی/ہندسے، بغیر سپیس، بغیر اردو۔
   // ہر نئی بلڈ پر یہاں تازہ ترین ٹائم سٹیمپ کے ساتھ اپڈیٹ کریں (ٹھیک اُسی طرح جیسے sw.js کے CACHE_NAME میں)۔
-  var PK_APP_VERSION = 'GG#060';
+  var PK_APP_VERSION = 'GG#061';
   document.addEventListener('DOMContentLoaded', function(){
     var v = document.getElementById('pk-app-version');
     if (v) v.textContent = PK_APP_VERSION;
@@ -8678,7 +8679,7 @@ textarea.adm-inp{resize:none;height:90px;line-height:1.5}
   try{ new MutationObserver(function(){ if(!queued){ queued = true; requestAnimationFrame(scan); } }).observe(document.documentElement, {childList:true, subtree:true}); }catch(e){}
 })();
 </script>
-<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="DG" data-ver="GG#060" defer></script> <!-- 🆘 GG0511TH039: PBT Help Desk -->
+<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="DG" data-ver="GG#061" defer></script> <!-- 🆘 GG0511TH039: PBT Help Desk -->
 <script>
 /* 🔐 PBT-DEVHUB (مالک کا حکم، 16 نومبر 2026): ہیلپ ڈیسک «🔐 سب ڈویلپر پینل» سے سیدھا یہاں کا ڈویلپر پینل (`?devpanel=1`)
    + ایک مشترکہ پاس ورڈ: ہیلپ ڈیسک اسی ویب سائٹ پر `pbt_devpass_v1` = SHA-256('PBTDEV|' + پاس ورڈ) رکھتا ہے — یہ پینل اسے بھی مانتا ہے (`pbtHubPwOk`)۔ */
@@ -9094,4 +9095,34 @@ html body .pbtPw686:active{transform:scale(.92)}
   tick(); setInterval(tick, 2500);
 })();
 </script>
+<style id="ggHow061">.ggHow{display:flex;justify-content:center;margin:6px auto 0;direction:rtl}.ggHow b{display:inline-flex;align-items:center;gap:6px;max-width:94%;background:#fef9c3;color:#713f12;border:1px solid #facc15;border-radius:99px;padding:3px 12px;font:700 12px/1.6 'UrduNoori',Tahoma,Arial,sans-serif;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}</style>
+<script id="ggHow061js">/* 📱 GG#061 (مالک کا حکم، 21 دسمبر 2026): «میری ایپ کس طرح چل رہی ہے؟» — ہوم اور تالے والی اسکرین پر صاف لکھا: Play ایپ / Direct APK / Chrome / Chrome سے انسٹال + پتہ */
+(function(){
+  function how(){
+    var ua=navigator.userAgent||'', ref='', play=false, sa=false;
+    try{ ref=sessionStorage.getItem('ggHowRef')||''; play=sessionStorage.getItem('dgPlayApp')==='1'; }catch(e){}
+    try{ sa=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches; }catch(e){}
+    var pkg=(ref.match(/^android-app:\/\/([\w.]+)/)||[])[1]||'';
+    var k, u;
+    if(/; wv\)/.test(ua)){ k='📦 Direct APK'; u='GG Khatabook Direct (APK) — گوگل پلے سے نہیں'; }
+    else if(play||pkg==='com.pbtcodelabs.ggkhatabook'){ k='▶️ Play Store ایپ'; u='گوگل پلے والی GG Khatabook (ٹیسٹ یا لائیو)'; }
+    else if(pkg){ k='📦 APK'; u='APK: '+pkg; }
+    else if(sa){ k='🏠 Chrome سے انسٹال'; u='Chrome سے ہوم اسکرین پر لگائی ہوئی (APK نہیں)'; }
+    else { k='🌐 Chrome براؤزر'; u='Chrome براؤزر میں کھلی ہوئی'; }
+    return { k:k, u:u, at:location.host+location.pathname.replace(/index\.html$/,'') };
+  }
+  function put(after, id){
+    if(!after||document.getElementById(id)) return;
+    var h=how(), d=document.createElement('div'); d.className='ggHow'; d.id=id;
+    var b=document.createElement('b'); b.textContent='یہ ایپ ابھی: '+h.k; d.appendChild(b);
+    b.onclick=function(){ alert('📱 یہ ایپ ابھی کس طرح چل رہی ہے:\n\n'+h.u+'\n\nپتہ: '+h.at+'\nورژن: GG#061'); };
+    after.parentNode.insertBefore(d, after.nextSibling);
+  }
+  function go(){
+    var v=document.getElementById('pk-app-version'); if(v){ var row=v.closest('div[style*="margin-top:5px"]')||v.parentNode; put(row,'ggHowHome'); }
+    var l=document.getElementById('pk-lock-strip'); if(l) put(l,'ggHowLock');
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', go); else go();
+  window.ggHowInfo=how;
+})();</script>
 </body></html>
