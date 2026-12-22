@@ -2,6 +2,9 @@
 <meta charset="UTF-8">
 <script>/* 🏠 GG#058 الگ گھر (PBT-PLAN کام 7، مالک کی منظوری 21 دسمبر 2026): نیا پتہ https://pbt-ggkhata.pages.dev/ (GG#059: نام GG Khata کے ساتھ؛ پرانا DG Khata ختم) — پل home.js میں؛ صرف DGKB:: کلیدیں + IndexedDB dgKhataSafe_v1 (dgKhatabookFS میں فولڈر کی اجازت ہے، وہ دوسرے پتے پر نہیں جا سکتی) */window.PBT_HOME_CFG={app:'DG',name:'GG Khatabook',host:'pbt-ggkhata.pages.dev',old:'https://pbtcodelabs-pbt.github.io/DG/',path:/^\/DG(\/|$)/i,tag:'ggKhataHome',own:function(k){return k.indexOf('DGKB::')===0;},must:[],dbs:['dgKhataSafe_v1'],optDbs:['dgKhataSafe_v1'],count:function(ls){try{var d=JSON.parse(ls['DGKB::easyKhataData']||'null');return Array.isArray(d)?d.length+' customers':'';}catch(e){return '';}}};</script>
 <script src="home.js?v=GG062"></script>
+<script src="quick-core.js?v=GG064"></script>
+<script>/* 🖼️ GG#064: ویجٹ سے صرف پوسٹر — باقی ایپ چھپی رہے */try{if(/[?&]qposter=1/.test(location.search)&&sessionStorage.getItem('ggQPoster'))document.documentElement.classList.add('gg-qp');}catch(e){}</script>
+<style>html.gg-qp body{background:#0f172a}html.gg-qp body>*{visibility:hidden!important}html.gg-qp #modal-poster,html.gg-qp #modal-poster *,html.gg-qp #dg-wa-toast{visibility:visible!important}html:not(.gg-qp) .gg-qp-only{display:none!important}</style>
 <script>/* 📱 GG#061: ایپ کس راستے سے کھلی — پہلی لوڈ کا referrer یاد رکھیں (دوبارہ لوڈ پر referrer نہیں ہوتا) */try{var _r=document.referrer||'';if(/^android-app:/.test(_r))sessionStorage.setItem('ggHowRef',_r);}catch(e){}</script>
 <script>
 // فائل کے نام کا وقت: DD + MM + دن(2 حرف) + گھنٹہ منٹ (12 گھنٹے) + AM/PM — مثال 1510TH0640AM
@@ -1154,7 +1157,7 @@ select {
     <div id="pk-lock-strip" style="display:flex;justify-content:center">
       <div id="pk-lock-net-indicator" class="pk-online" onclick="dgDevTap()">
         <div id="pk-lock-net-row"><span id="pk-lock-net-dot"></span><span id="pk-lock-net-text">Online</span></div>
-        <span id="pk-lock-ver" dir="ltr">GG#063</span>
+        <span id="pk-lock-ver" dir="ltr">GG#064</span>
       </div>
     </div>
     <div class="lock-body">
@@ -1273,7 +1276,7 @@ select {
     <div class="g63info">
       <div id="pk-net-indicator" class="pk-online" onclick="dgDevTap()">
         <div id="pk-net-row"><span id="pk-net-dot"></span><span id="pk-net-text">Online</span></div>
-        <div id="pk-app-version" dir="ltr">GG#063</div>
+        <div id="pk-app-version" dir="ltr">GG#064</div>
       </div>
     </div>
     <!-- Settings dropdown -->
@@ -2083,7 +2086,7 @@ select {
 <!-- POSTER MODAL -->
 <div id="modal-poster" class="poster-modal" style="display:none">
   <div class="poster-inner">
-    <button class="pst-close" onclick="closeModal('modal-poster')">✕</button>
+    <button class="pst-close" onclick="if(!ggQpClose())closeModal('modal-poster')">✕</button>
     <!-- پوسٹر ہمیشہ اوپر نظر آتا رہے -->
     <div class="poster-canvas-wrap">
       <canvas id="poster-canvas" class="poster-canvas"></canvas>
@@ -2098,6 +2101,7 @@ select {
     <div class="poster-btns">
       <button class="btn-whatsapp" onclick="sharePosterWhatsApp()">📱 WhatsApp</button>
       <button class="btn-share" onclick="sharePosterAny()">🔗 Share</button>
+      <button class="btn-share gg-qp-only" style="flex:none;background:#0f766e" onclick="downloadPoster();_dgToast('💾 پوسٹر فون میں محفوظ ہو گیا')" aria-label="پوسٹر محفوظ کریں">💾</button>
     </div>
   </div>
 </div>
@@ -2200,8 +2204,26 @@ function loadData(){
     _dgSafeRecover(true);
   }
 }
+// ⚡ GG#064: ہوم اسکرین کے ویجٹ (quick.html) کی پرچیاں DGKB::dgQuickQ — یہ ایپ پیچھے کھلی ہو اور اس کی فہرست پرانی ہو تو ویجٹ کی انٹری کبھی نہ مٹے
+function _ggQuickTake(){
+  var q=[]; try{ q=JSON.parse(localStorage.getItem('dgQuickQ')||'[]'); }catch(e){}
+  if(!Array.isArray(q)||!q.length) return 0;
+  var n=0, h=[];
+  q.forEach(function(it){
+    if(it&&it.k==='rec'&&it.rec){ if(!records.some(function(r){return r.id===it.id;})) records.push(it.rec); n++; }
+    else if(it) h.push(it);
+  });
+  if(h.length&&typeof window.hxQuick==='function'){ if(window.hxQuick(h)) h=[]; }
+  try{ if(h.length) localStorage.setItem('dgQuickQ',JSON.stringify(h)); else localStorage.removeItem('dgQuickQ'); }catch(e){}
+  return n;
+}
+function ggQuickSync(){
+  if(!localStorage.getItem('dgQuickQ')) return;
+  if(_ggQuickTake()){ saveData(); renderStats(); renderList(); if(currentCustomer!==null) renderLedger(); }
+}
 function saveData(){
   try{
+    _ggQuickTake();
     var _json = JSON.stringify(records);
     localStorage.setItem('easyKhataData', _json);
     _dgSafePut(_json);                                   // 🛡️ IndexedDB میں دوسری کاپی
@@ -2222,6 +2244,7 @@ function saveData(){
 // So every time the app comes back to the foreground — and only while the
 // person is on the home list (not mid-edit) — reload straight from storage.
 function _pkRefreshFromStorageIfSafe(){
+  try{ ggQuickSync(); }catch(e){}
   if(currentCustomer === null && !confirmCallback){
     loadData(); renderStats(); renderList();
   }
@@ -3027,6 +3050,7 @@ async function initLock(){
     }
   }
 
+  document.documentElement.classList.remove('gg-qp');
   // show lock screen
   document.getElementById('user-id-display').textContent = ((JSON.parse(localStorage.getItem('gg_id_v1') || 'null') || {}).id) || fp;   /* GG0212WE048: GG ID */
   localStorage.setItem('ek_uid', fp);
@@ -3061,6 +3085,7 @@ function _dgPinHash(kind, val){ return hashPin('DGAPP::'+kind+'::'+val); }
 
 function showApp(){
   if(_dgPinSessionOk){ _showAppCore(); return; }
+  if(!_dgPinSessionOk && !(localStorage.getItem(DG_PIN_SKIP)==='1' && !localStorage.getItem(DG_PIN_KEY))) document.documentElement.classList.remove('gg-qp');
   if(localStorage.getItem(DG_PIN_KEY)){ dgPinShow('enter'); return; }
   if(localStorage.getItem(DG_PIN_SKIP)==='1'){ _dgPinRemember(); _showAppCore(); return; }
   dgPinShow('setup', {first:true});
@@ -3310,6 +3335,13 @@ async function dgPinSubmitReset(){
 }
 
 
+function ggQpOpen(){
+  if(!document.documentElement.classList.contains('gg-qp')) return false;
+  openPoster(+sessionStorage.getItem('ggQPoster'));
+  if(!posterRecord){ document.documentElement.classList.remove('gg-qp'); return false; }
+  return true;
+}
+function ggQpClose(){ if(!document.documentElement.classList.contains('gg-qp')) return false; try{ sessionStorage.removeItem('ggQPoster'); }catch(e){} location.replace('./quick.html?at=1&t=khata'); return true; }
 function _showAppCore(){
   document.getElementById('lock-screen').style.display='none';
   document.getElementById('app').style.display='flex';
@@ -3317,6 +3349,7 @@ function _showAppCore(){
   if(dcfWrap) dcfWrap.style.display = 'flex'; // show floating bubble again inside the main app
   dgPaintHeader();
   loadData(); renderStats(); renderList();
+  if(ggQpOpen()) return;   // 🖼️ GG#064: ویجٹ سے صرف پوسٹر مانگا ہے — باقی کھڑکیاں نہیں
   // start subscription/trial timer and info bar
   _startTrialTimer();
   _renderSubInfoBar();
@@ -4585,6 +4618,7 @@ function saveEntry(){
   const rec={id:Date.now(),name:currentCustomer,phone,type:entryType,amount:amt,note,date:_dt.date,day:_dt.day,time:_dt.time};
   records.push(rec);
   saveData(); renderLedger();
+  try{ if(location.hostname==='pbt-ggkhata.pages.dev') localStorage.ggQuickHome='n'; }catch(e){}   // GG#064: ویجٹ کو پتہ کہ اصل کھاتہ نئے گھر میں ہے
   closeModal('modal-entry');
   clearInterval(window._ggEntryT);
   // GG#057: پوسٹر اب خود بخود نہیں کھلتا — ضرورت ہو تو انٹری کے ساتھ 🖼️ دبائیں
@@ -7520,7 +7554,7 @@ textarea.adm-inp{resize:none;height:90px;line-height:1.5}
   // 3) App version tag (shown under the Online/Offline indicator)
   // ورژن بیج فارمولا: DG + دن(DD) + مہینہ-3-حروف-انگریزی + دن-ہفتہ-2-حروف-انگریزی(SU/MO/TU/WE/TH/FR/SA) + وقت(HHMM) + AM/PM — سب انگریزی/ہندسے، بغیر سپیس، بغیر اردو۔
   // ہر نئی بلڈ پر یہاں تازہ ترین ٹائم سٹیمپ کے ساتھ اپڈیٹ کریں (ٹھیک اُسی طرح جیسے sw.js کے CACHE_NAME میں)۔
-  var PK_APP_VERSION = 'GG#063';
+  var PK_APP_VERSION = 'GG#064';
   document.addEventListener('DOMContentLoaded', function(){
     var v = document.getElementById('pk-app-version');
     if (v) v.textContent = PK_APP_VERSION;
@@ -8236,6 +8270,17 @@ textarea.adm-inp{resize:none;height:90px;line-height:1.5}
     }).catch(function(){});
   })();
   window.hxReload=function(){ load(); if(isOpen()) render(); };
+  /* ⚡ GG#064: ویجٹ سے لکھا گھر کا خرچ / آمدن — تازہ ڈیٹا پڑھ کر جو کمی ہو وہ پوری */
+  window.hxQuick=function(items){
+    if(typeof window.ggQuickAdd!=='function') return false;
+    load();
+    items.forEach(function(it){
+      if(it.k==='exp'&&it.e){ if(!S.entries.some(function(x){return x.id===it.id;})) S.entries.push(it.e); }
+      else if(it.k==='inc'&&it.add&&S.budget) S.budget=window.ggQuickAdd(S.budget,it.add);
+    });
+    save(); if(isOpen()) render(); return true;
+  };
+  setTimeout(function(){ try{ ggQuickSync(); }catch(e){} },1500);
 
   // ---------- تین دس دن کے خانے (GG#054) ----------
   function addDays(s,n){ var d=pd(s); d.setDate(d.getDate()+n); return ds(d); }
@@ -8675,7 +8720,7 @@ textarea.adm-inp{resize:none;height:90px;line-height:1.5}
   try{ new MutationObserver(function(){ if(!queued){ queued = true; requestAnimationFrame(scan); } }).observe(document.documentElement, {childList:true, subtree:true}); }catch(e){}
 })();
 </script>
-<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="DG" data-ver="GG#063" defer></script> <!-- 🆘 GG0511TH039: PBT Help Desk -->
+<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="DG" data-ver="GG#064" defer></script> <!-- 🆘 GG0511TH039: PBT Help Desk -->
 <script>
 /* 🔐 PBT-DEVHUB (مالک کا حکم، 16 نومبر 2026): ہیلپ ڈیسک «🔐 سب ڈویلپر پینل» سے سیدھا یہاں کا ڈویلپر پینل (`?devpanel=1`)
    + ایک مشترکہ پاس ورڈ: ہیلپ ڈیسک اسی ویب سائٹ پر `pbt_devpass_v1` = SHA-256('PBTDEV|' + پاس ورڈ) رکھتا ہے — یہ پینل اسے بھی مانتا ہے (`pbtHubPwOk`)۔ */
@@ -9129,7 +9174,7 @@ html body .pbtPw686:active{transform:scale(.92)}
     if(!after||document.getElementById(id)) return;
     var h=how(), d=document.createElement('div'); d.className='ggHow'; d.id=id;
     var b=document.createElement('b'); b.textContent='یہ ایپ ابھی: '+h.k; d.appendChild(b);
-    b.onclick=function(){ alert('📱 یہ ایپ ابھی کس طرح چل رہی ہے:\n\n'+h.u+'\n\nپتہ: '+h.at+'\nورژن: GG#063'); };
+    b.onclick=function(){ alert('📱 یہ ایپ ابھی کس طرح چل رہی ہے:\n\n'+h.u+'\n\nپتہ: '+h.at+'\nورژن: GG#064'); };
     after.parentNode.insertBefore(d, after.nextSibling);
   }
   function go(){

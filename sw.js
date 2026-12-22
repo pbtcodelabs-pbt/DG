@@ -3,13 +3,15 @@
 // Bump CACHE_NAME every time you bump PK_APP_VERSION so old caches are cleared automatically.
 // ورژن کی شکل: GG + DD + MM + دن کے دو حروف + تین ہندسوں کا سیریل (مثلاً GG1710SA021) — index.html کے PK_APP_VERSION کے ساتھ ہی بدلیں۔
 
-const CACHE_NAME = 'gg-khatabook-cache-GG#063';
+const CACHE_NAME = 'gg-khatabook-cache-GG#064';
 // فونٹ کا الگ مستقل ڈبہ — نیا ورژن آنے پر بھی ڈیلیٹ نہیں ہوتا، تاکہ 7 ایم بی فونٹ بار بار ڈاؤن لوڈ نہ ہو
 const FONT_CACHE = 'dg-khatabook-fonts-v1';
 
 const PRECACHE_URLS = [
   './',
   './index.html',
+  './quick.html',
+  './quick-core.js?v=GG064',
   './manifest.json',
   './icon-192x192.png',
   './icon-512x512.png',
@@ -70,6 +72,18 @@ self.addEventListener('fetch', function (event) {
         });
       })
     );
+    return;
+  }
+
+  // ⚡ GG#064: ویجٹ والا چھوٹا صفحہ فوراً فون کی کاپی سے کھلے (بغیر انٹرنیٹ بھی)، تازہ کاپی پیچھے سے
+  if (/\/quick\.html$/.test(new URL(req.url).pathname)) {
+    event.respondWith(caches.open(CACHE_NAME).then(function (cache) {
+      return cache.match('./quick.html').then(function (hit) {
+        var net = fetch('./quick.html', { cache: 'no-cache' }).then(function (res) { if (res && res.ok) cache.put('./quick.html', res.clone()); return res; });
+        if (hit) { net.catch(function () {}); return hit; }
+        return net;
+      });
+    }));
     return;
   }
 
