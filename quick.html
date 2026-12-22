@@ -44,6 +44,16 @@ input:focus{border-color:#0f766e}
 .foot{font-size:15px;color:#475569;text-align:center;margin-top:10px}
 .foot b{unicode-bidi:isolate}.foot button{min-height:40px;font-size:15px;background:none;color:#0f766e;text-decoration:underline}
 .n{font-family:Arial,sans-serif;font-weight:700;unicode-bidi:isolate;direction:ltr;display:inline-block}
+@font-face{font-family:'JNNoori';src:url('fonts/JameelNooriNastaleeq-Regular.woff2') format('woff2');font-display:swap}
+@font-face{font-family:'UrduNoori';src:url('fonts/JameelNooriNastaleeq-Kasheeda.woff2') format('woff2');font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F}
+.poster-modal{position:fixed;inset:0;background:#0f172a;z-index:800;display:flex;justify-content:center;padding:8px;overflow-y:auto}
+.poster-inner{position:relative;background:#fff;border-radius:20px;width:100%;max-width:440px;margin:auto;display:flex;flex-direction:column;gap:8px;padding:10px}
+.pst-close{position:absolute;top:6px;right:6px;z-index:2;background:#f1f5f9;color:#334155;width:44px;min-height:44px;border-radius:50%;font:900 18px Arial;box-shadow:0 1px 4px rgba(0,0,0,.3);padding:0}
+.poster-canvas-wrap{display:flex;justify-content:center}.poster-canvas{display:block;border-radius:10px;max-width:100%;max-height:48vh;max-height:48dvh}
+.pst-tools{display:flex;flex-direction:column;gap:7px}.pst-row{display:flex;align-items:center;gap:8px}.pst-lbl{flex:none;width:48px;font-size:16px}
+.pst-sw{flex:1;display:flex;gap:7px;overflow-x:auto;padding:4px 3px;direction:ltr}.pst-sw button{flex:none;width:32px;min-height:32px;height:32px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1.5px #94a3b8;padding:0}.pst-sw button.on{box-shadow:0 0 0 3px #2563eb}
+.pst-font,.pst-msg{width:100%;font:inherit;font-size:18px;border:2px solid #cbd5e1;border-radius:12px;padding:4px 10px;background:#fff;color:inherit;word-spacing:.2em}.pst-msg{resize:none}
+.poster-btns{display:flex;gap:8px}.poster-btns button{flex:1;color:#fff;font:700 17px Arial;padding:0 6px}#dg-wa-toast{pointer-events:none;bottom:auto!important;top:14px;width:max-content}.poster-btns button{white-space:nowrap;word-spacing:0}.poster-btns .btn-whatsapp{background:#15803d;flex:1.35}.btn-share{background:#334155}.poster-btns .btn-save{flex:none;width:58px;background:#0f766e;font-size:22px}
 [hidden]{display:none!important}
 </style></head><body>
 <div class="w" id="stop" hidden><div class="card" style="text-align:center"><div style="font-size:38px;line-height:1.3">🔒</div><div id="stop-t"></div>
@@ -62,7 +72,25 @@ input:focus{border-color:#0f766e}
   <div class="msg" id="msg" role="status"></div>
   <div class="foot"><span id="who"></span><br><button id="swap">یہ میرا کھاتہ نہیں؟ دوسرا دیکھیں</button></div>
 </div>
-<script src="quick-core.js?v=GG065"></script>
+<div id="modal-poster" class="poster-modal" style="display:none"><div class="poster-inner">
+  <button class="pst-close" id="pst-x" aria-label="پوسٹر بند کریں">✕</button>
+  <div class="poster-canvas-wrap"><canvas id="poster-canvas" class="poster-canvas"></canvas></div>
+  <div class="pst-tools">
+    <textarea id="poster-msg" class="pst-msg" rows="1" dir="auto" placeholder="پیغام لکھیں (ضروری نہیں)" oninput="drawPoster()"></textarea>
+    <div class="pst-row"><span class="pst-lbl">رنگ</span><div id="pst-themes" class="pst-sw"></div></div>
+    <div class="pst-row"><span class="pst-lbl">لکھائی</span><div id="pst-inks" class="pst-sw"></div></div>
+    <div class="pst-row"><span class="pst-lbl">فونٹ</span><select id="pst-font" class="pst-font" onchange="posterSetOpt('font',this.value)"></select></div>
+  </div>
+  <div class="poster-btns"><button class="btn-whatsapp" onclick="sharePosterWhatsApp()">📱 WhatsApp</button><button class="btn-share" onclick="sharePosterAny()">🔗 Share</button><button class="btn-save" aria-label="پوسٹر فون میں محفوظ کریں" onclick="downloadPoster();_dgToast('💾 پوسٹر فون میں محفوظ ہو گیا')">💾</button></div>
+</div></div>
+<script src="quick-core.js?v=GG066"></script>
+<script>/* poster.js کو جو چیزیں چاہییں */
+var records=[], posterRecord=null, PST_LS={get:function(k){return localStorage.getItem('DGKB::'+k);},set:function(k,v){localStorage.setItem('DGKB::'+k,v);}};
+function fmt(n){ return Number(n||0).toLocaleString('en-US'); }
+function getShop(){ return PST_LS.get('custom_shop_name')||'My Shop'; } function getOwner(){ return PST_LS.get('custom_owner_name')||''; } function getPhone(){ return PST_LS.get('custom_phone')||''; }
+function getCustomerNet(n){ return records.filter(function(r){return r.name.trim()===n;}).reduce(function(a,r){ return r.type==='got'?a+r.amount:a-r.amount; },0); }
+</script>
+<script src="poster.js?v=GG066"></script>
 <script>
 (function(){
   'use strict';
@@ -156,8 +184,11 @@ input:focus{border-color:#0f766e}
       queue({k:'rec',id:e.id,rec:e}); r.push(e); var j=JSON.stringify(r); s('easyKhataData',j); same('easyKhataData',j); lastRec=e.id;
       return ['✅ '+c.n+' کے کھاتے میں '+num(a)+' روپے '+(ty==='got'?'وصول':'ادا')+' لکھ دیے گئے', function(){ s('easyKhataData',JSON.stringify(recs().filter(function(x){return x.id!==e.id;}))); unqueue(e.id); }];
     }
-    /* 🖼️ وہی اصل پوسٹر جو ایپ میں ہے (index.html کا #modal-poster: رنگ، لکھائی، فونٹ، پیغام، WhatsApp، Share) — باقی ایپ چھپی رہتی ہے */
-    function poster(id){ try{ sessionStorage.setItem('ggQPoster',String(id)); sessionStorage.setItem('dgPinOk','1'); }catch(e){} location.href='./index.html?qposter=1'; }
+    /* 🖼️ وہی اصل پوسٹر (poster.js) — اسی کھڑکی کے اندر؛ پوری ایپ، پن اور فنگر پرنٹ کبھی نہیں */
+    function poster(id){ records=recs()||[]; if(!records.some(function(r){return r.id===id;})) return; openPoster(id); if(!(history.state&&history.state.pst)) history.pushState({pst:1},''); }
+    function shut(){ $('modal-poster').style.display='none'; }
+    $('pst-x').onclick=function(){ if(history.state&&history.state.pst) history.back(); else shut(); };
+    window.addEventListener('popstate',shut);                      /* فون کا «واپس» بٹن: صرف پوسٹر بند، کھڑکی نہیں */
     $('post').onclick=function(){
       if($('amt').value.trim()){ if(save(true)) poster(lastRec); return; }
       var n=cust?cust.n:'', id=0; if(n) (recs()||[]).forEach(function(r){ if(String(r.name).trim()===n&&r.amount>0&&r.id>id) id=r.id; });
