@@ -187,6 +187,7 @@ function drawPoster(){
   ctx.strokeStyle='rgba(255,255,255,.15)'; ctx.lineWidth=1;
   ctx.beginPath(); ctx.roundRect(62,hpY+4,W-124,hpH-8,22); ctx.stroke();
   ctx.fillStyle='#ffffff'; ctx.font=`bold 18px ${HF}`; ctx.textAlign='center'; ctx.direction='ltr';
+  for(let z=17;z>11&&ctx.measureText('Dear Brother! As-salamu alaykum wa rahmatullahi wa barakatuh').width>W-150;z--) ctx.font=`bold ${z}px ${HF}`;   // پٹی سے باہر نہ نکلے
   ctx.fillText('Dear Brother! As-salamu alaykum wa rahmatullahi wa barakatuh',W/2,hpY+36);
 
   // ── Customer label ──
@@ -262,6 +263,7 @@ function drawPoster(){
     lns.forEach((ln,i)=>{ ctx.fillStyle=INK; ctx.fillText(ln,lcx,startY+i*lh); });
   } else {
     ctx.fillStyle=TH.ln; ctx.font=`28px ${HF}`; ctx.textAlign='center'; ctx.direction='ltr';
+    for(let z=27;z>14&&ctx.measureText('Type your message...').width>mbW-24;z--) ctx.font=`${z}px ${HF}`;
     ctx.fillText('Type your message...',lcx,mbY2+mbH2/2+6);
   }
 
@@ -286,16 +288,17 @@ function drawPoster(){
     ctx.beginPath(); ctx.roundRect(x+3,y+3,w-6,h-6,r-2); ctx.stroke();
   }
 
-   // Box 1: Previous Balance — RED
+   // Box 1: Previous Balance
   const s1Y=colY;
-  const _balClr=n=> n>0 ? {c1:'#ef4444',c2:'#b91c1c',lb:'#fecaca'}
-                  : n<0 ? {c1:'#22c55e',c2:'#15803d',lb:'#dcfce7'}
-                  :       {c1:'#64748b',c2:'#334155',lb:'#e2e8f0'};
+  /* 🎨 GG#069 (مالک کا پکا حکم، 23 دسمبر 2026) — ہر کھاتے میں ایک ہی رنگ: دینے ہیں (n>0) = سبز، لینے ہیں (n<0) = سرخ، زیرو = ہلکا سلیٹی؛ درمیان والا ڈبہ ہمیشہ نیلا */
+  const _balClr=n=> n>0 ? {c1:'#22c55e',c2:'#15803d',lb:'#dcfce7',tx:'#ffffff'}
+                  : n<0 ? {c1:'#ef4444',c2:'#b91c1c',lb:'#fecaca',tx:'#ffffff'}
+                  :       {c1:'#e2e8f0',c2:'#b6c2d1',lb:'#334155',tx:'#1e293b'};
   const _c1=_balClr(prevNet);
   draw3DBox(rcX,s1Y,rcTotalW,secH,_c1.c1,_c1.c2);
   ctx.fillStyle=_c1.lb; ctx.font=`bold 13px ${HF}`; ctx.textAlign='center'; ctx.direction='ltr';
   ctx.fillText('Previous Balance',rcx,s1Y+22);
-  ctx.fillStyle='#ffffff'; ctx.font=`900 40px ${NF}`; ctx.direction='ltr'; ctx.textAlign='center';
+  ctx.fillStyle=_c1.tx; ctx.font=`900 40px ${NF}`; ctx.direction='ltr'; ctx.textAlign='center';
   ctx.fillText('Rs '+fmt(Math.abs(prevNet)),rcx,s1Y+secH/2+16);
 
   // ── Box 2: Received / Paid — BLUE ──
@@ -307,13 +310,13 @@ function drawPoster(){
   ctx.fillStyle='#ffffff'; ctx.font=`900 40px ${NF}`; ctx.direction='ltr'; ctx.textAlign='center';
   ctx.fillText('Rs '+fmt(txnAmt),rcx,s2Y+secH/2+16);
 
-   // Box 3: New Balance — GREY (slate)
+   // Box 3: New Balance
   const s3Y=s2Y+secH+secGap;
   const _c3=_balClr(newNet);
   draw3DBox(rcX,s3Y,rcTotalW,secH,_c3.c1,_c3.c2);
   ctx.fillStyle=_c3.lb; ctx.font=`bold 13px ${HF}`; ctx.textAlign='center'; ctx.direction='ltr';
   ctx.fillText('New Balance',rcx,s3Y+22);
-  ctx.fillStyle='#ffffff'; ctx.font=`900 40px ${NF}`; ctx.direction='ltr'; ctx.textAlign='center';
+  ctx.fillStyle=_c3.tx; ctx.font=`900 40px ${NF}`; ctx.direction='ltr'; ctx.textAlign='center';
   ctx.fillText('Rs '+fmt(Math.abs(newNet)),rcx,s3Y+secH/2+16);
 
   // ── Footer bar ──
