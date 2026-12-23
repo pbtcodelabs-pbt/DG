@@ -88,14 +88,14 @@ input:focus{border-color:#0f766e}
   </div>
   <div class="poster-btns"><button class="btn-whatsapp" onclick="sharePosterWhatsApp()">📱 WhatsApp</button><button class="btn-share" onclick="sharePosterAny()">🔗 Share</button><button class="btn-save" aria-label="پوسٹر فون میں محفوظ کریں" onclick="downloadPoster();_dgToast('💾 پوسٹر فون میں محفوظ ہو گیا')">💾</button></div>
 </div></div>
-<script src="quick-core.js?v=GG071"></script>
+<script src="quick-core.js?v=GG072"></script>
 <script>/* poster.js کو جو چیزیں چاہییں */
 var records=[], posterRecord=null, PST_LS={get:function(k){return localStorage.getItem('DGKB::'+k);},set:function(k,v){localStorage.setItem('DGKB::'+k,v);}};
 function fmt(n){ return Number(n||0).toLocaleString('en-US'); }
 function getShop(){ return PST_LS.get('custom_shop_name')||'My Shop'; } function getOwner(){ return PST_LS.get('custom_owner_name')||''; } function getPhone(){ return PST_LS.get('custom_phone')||''; }
 function getCustomerNet(n){ return records.filter(function(r){return r.name.trim()===n;}).reduce(function(a,r){ return r.type==='got'?a+r.amount:a-r.amount; },0); }
 </script>
-<script src="poster.js?v=GG071"></script>
+<script src="poster.js?v=GG072"></script>
 <script>
 (function(){
   'use strict';
@@ -103,9 +103,7 @@ function getCustomerNet(n){ return records.filter(function(r){return r.name.trim
   function g(k){ return L.getItem(P+k); } function s(k,v){ L.setItem(P+k,v); }
   var Q=new URLSearchParams(location.search), tab=Q.get('t')==='home'?'h':'k';
   /* GG#071: کھاتہ صرف نئے پتے پر — پرانے پتے سے کھلے تو وہیں بھیج دیں */
-  var isNew=location.hostname==='pbt-ggkhata.pages.dev';
   if(location.hostname==='pbtcodelabs-pbt.github.io'){ location.replace('https://pbt-ggkhata.pages.dev/quick.html?t='+(tab==='h'?'home':'khata')); return; }
-  try{ if(/^android-app:/.test(document.referrer)) sessionStorage.setItem('pbtHomeInApp','1'); }catch(e){}   /* «ایپ کھولیں» پر home.js کو پتہ رہے کہ یہ ایپ ہی ہے */
   function recs(){ var a=JSON.parse(g('easyKhataData')||'null'); return Array.isArray(a)?a:null; }
   var R0=null, broken=false; try{ R0=recs(); }catch(e){ broken=true; }
   history.replaceState(null,'','?t='+(tab==='h'?'home':'khata'));
@@ -122,8 +120,6 @@ function getCustomerNet(n){ return records.filter(function(r){return r.name.trim
   function stop(t,pin){ $('main').hidden=true; $('stop').hidden=false; $('stop-t').textContent=t; $('pinf').hidden=!pin; $('openapp').hidden=!!pin; if(pin) $('pin').focus(); }
   $('openapp').onclick=function(){ location.href='./index.html'; };
   if(broken || !R0){ stop('اس فون میں کھاتہ نہیں ملا — پہلے ایک بار GG Khatabook ایپ کھولیں'); return; }
-  /* پرانے پتے والا کھاتہ ایپ پہلی بار کھلنے پر ملتا ہے (home.js mergeIn) — اس سے پہلے ادھورا کھاتہ نہ دکھائیں */
-  if(isNew && !L.getItem('ggKhataHomeMerged') && (L.getItem('ggQuickHome')||(L.getItem('ggKhataHomeFrom')?'n':''))!=='n'){ stop('پہلے ایک بار GG Khatabook ایپ کھولیں — پھر یہ ویجٹ خود چلنے لگے گا'); return; }
   if(!allowed()){ stop('پہلے ایپ کھول کر سبسکرپشن / ٹرائل دیکھیں — آپ کا ڈیٹا محفوظ ہے'); return; }
   var ph=g('dg_app_pin_hash'), fails=0;
   $('pinf').onsubmit=function(e){ e.preventDefault();
