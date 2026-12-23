@@ -1,9 +1,10 @@
 <html lang="en" dir="ltr" style="--appfont: 'UrduNoori','Arial Narrow',Arial,sans-serif;"><head>
 <meta charset="UTF-8">
-<script>/* 🏠 GG#058 الگ گھر (PBT-PLAN کام 7، مالک کی منظوری 21 دسمبر 2026): نیا پتہ https://pbt-ggkhata.pages.dev/ (GG#059: نام GG Khata کے ساتھ؛ پرانا DG Khata ختم) — پل home.js میں؛ صرف DGKB:: کلیدیں + IndexedDB dgKhataSafe_v1 (dgKhatabookFS میں فولڈر کی اجازت ہے، وہ دوسرے پتے پر نہیں جا سکتی) */window.PBT_HOME_CFG={app:'DG',name:'GG Khatabook',host:'pbt-ggkhata.pages.dev',old:'https://pbtcodelabs-pbt.github.io/DG/',path:/^\/DG(\/|$)/i,tag:'ggKhataHome',own:function(k){return k.indexOf('DGKB::')===0;},must:[],dbs:['dgKhataSafe_v1'],optDbs:['dgKhataSafe_v1'],count:function(ls){try{var d=JSON.parse(ls['DGKB::easyKhataData']||'null');return Array.isArray(d)?d.length+' customers':'';}catch(e){return '';}}};</script>
-<script src="home.js?v=GG062"></script>
-<script src="quick-core.js?v=GG069"></script>
-<script src="poster.js?v=GG069"></script>
+<script>/* 🏠 GG#058 الگ گھر (PBT-PLAN کام 7، مالک کی منظوری 21 دسمبر 2026): نیا پتہ https://pbt-ggkhata.pages.dev/ (GG#059: نام GG Khata کے ساتھ؛ پرانا DG Khata ختم) — پل home.js میں؛ صرف DGKB:: کلیدیں + IndexedDB dgKhataSafe_v1 (dgKhatabookFS میں فولڈر کی اجازت ہے، وہ دوسرے پتے پر نہیں جا سکتی) *//* GG#070: پل پر جا کر واپسی میں بھی Play ایپ کی پہچان رہے */try{var _p=document.referrer||'';if(/[?&]src=play\b/.test(location.search)||_p.indexOf('android-app://com.pbtcodelabs.ggkhatabook')===0)sessionStorage.setItem('dgPlayApp','1');if(/^android-app:/.test(_p))sessionStorage.setItem('ggHowRef',_p);if(/[?&]src=play\b/.test(location.search))sessionStorage.setItem('pbtHomeInApp','1');}catch(e){}window.PBT_HOME_CFG={merge:true,app:'DG',name:'GG Khatabook',host:'pbt-ggkhata.pages.dev',old:'https://pbtcodelabs-pbt.github.io/DG/',path:/^\/DG(\/|$)/i,tag:'ggKhataHome',own:function(k){return k.indexOf('DGKB::')===0;},must:[],dbs:['dgKhataSafe_v1'],optDbs:['dgKhataSafe_v1'],count:function(ls){try{var d=JSON.parse(ls['DGKB::easyKhataData']||'null');return Array.isArray(d)?d.length+' customers':'';}catch(e){return '';}}};</script>
+<script src="merge.js?v=GG070"></script>
+<script src="home.js?v=GG070"></script>
+<script src="quick-core.js?v=GG070"></script>
+<script src="poster.js?v=GG070"></script>
 <script>/* 📱 GG#061: ایپ کس راستے سے کھلی — پہلی لوڈ کا referrer یاد رکھیں (دوبارہ لوڈ پر referrer نہیں ہوتا) */try{var _r=document.referrer||'';if(/^android-app:/.test(_r))sessionStorage.setItem('ggHowRef',_r);}catch(e){}</script>
 <script>
 // فائل کے نام کا وقت: DD + MM + دن(2 حرف) + گھنٹہ منٹ (12 گھنٹے) + AM/PM — مثال 1510TH0640AM
@@ -18,8 +19,6 @@ window.ggStamp = function(){
     if(r.indexOf('android-app://com.pbtcodelabs.ggkhatabook') === 0) sessionStorage.setItem('dgPlayApp','1');
     // پکی نشانی: پلے اسٹور والی ایپ ہمیشہ ?src=play سے کھلتی ہے (APP-BUILDER)
     if(/[?&]src=play\b/.test(location.search)) sessionStorage.setItem('dgPlayApp','1');
-    // Direct APK (com.pbtcodelabs.ggdirect) ہمیشہ ایکٹیویشن کوڈ والی — کبھی Play نہیں
-    if(r.indexOf('android-app://com.pbtcodelabs.ggdirect') === 0) sessionStorage.removeItem('dgPlayApp');
     // صرف پکی نشانی (?src=play یا Play ایپ کا referrer) — getDigitalGoodsService نہیں، وہ نئے Chrome میں ہر APK میں ہوتا ہے
     if(sessionStorage.getItem('dgPlayApp') === '1'){
       document.documentElement.classList.add('dg-play');
@@ -1156,7 +1155,7 @@ select {
     <div id="pk-lock-strip" style="display:flex;justify-content:center">
       <div id="pk-lock-net-indicator" class="pk-online" onclick="dgDevTap()">
         <div id="pk-lock-net-row"><span id="pk-lock-net-dot"></span><span id="pk-lock-net-text">Online</span></div>
-        <span id="pk-lock-ver" dir="ltr">GG#069</span>
+        <span id="pk-lock-ver" dir="ltr">GG#070</span>
       </div>
     </div>
     <div class="lock-body">
@@ -1275,7 +1274,7 @@ select {
     <div class="g63info">
       <div id="pk-net-indicator" class="pk-online" onclick="dgDevTap()">
         <div id="pk-net-row"><span id="pk-net-dot"></span><span id="pk-net-text">Online</span></div>
-        <div id="pk-app-version" dir="ltr">GG#069</div>
+        <div id="pk-app-version" dir="ltr">GG#070</div>
       </div>
     </div>
     <!-- Settings dropdown -->
@@ -3283,6 +3282,40 @@ function _showAppCore(){
   _startTrialTimer();
   _renderSubInfoBar();
   dgOnAppOpenSyncChecks(); // ☁️ background: lock trial server-side, or re-check code hasn't been revoked
+  setTimeout(ggMergeAsk, 1700);
+}
+// 🔗 GG#070: دونوں کھاتے ملنے کے بعد (پن کے بعد) — نئے پتے / ویجٹ کی وہ انٹریاں جو اصل کھاتے میں نہیں؛ مالک ٹک کر کے شامل کرے
+function ggMergeAsk(){
+  if(document.getElementById('gg-mrg')) return;
+  let n=null; try{ n=JSON.parse(localStorage.getItem('ggMergeNote')||'null'); }catch(e){}
+  if(!n) return;
+  const all=(n.pick||[]).map(x=>[x,true]).concat((n.dup||[]).map(x=>[x,false]));
+  const diff=n.diff||[]; if(!all.length&&!diff.length){ localStorage.removeItem('ggMergeNote'); return; }
+  const m=document.createElement('div'); m.id='gg-mrg';
+  m.style.cssText="position:fixed;inset:0;z-index:99998;background:rgba(15,23,42,.88);display:flex;align-items:center;justify-content:center;padding:14px;direction:rtl;word-spacing:.25em;font-family:'JNKasheeda',Tahoma,Arial";
+  m.innerHTML='<div style="background:#fff;border-radius:20px;width:100%;max-width:420px;max-height:92vh;display:flex;flex-direction:column;padding:14px"><b style="font-size:22px;line-height:1.8;color:#0f766e;font-weight:400">✅ دونوں کھاتے ایک ہو گئے</b><div style="font-size:17px;line-height:1.9;color:#334155">'+(all.length?'یہ انٹریاں ویجٹ / براؤزر سے لکھی گئی تھیں اور اصل ایپ میں نہیں تھیں۔ جو کھاتے میں ڈالنی ہیں ان پر ✓ رکھیں۔':'یہ انٹریاں دونوں جگہ مختلف تھیں — ایک بار دیکھ لیں۔')+'</div><div id="gg-mrg-l" style="overflow-y:auto;margin:8px 0;border:1.5px solid #cbd5e1;border-radius:12px"></div><button id="gg-mrg-ok" style="background:#0f766e;color:#fff;border-radius:14px;min-height:52px;font:inherit;font-size:20px">'+(all.length?'ٹک والی شامل کریں':'ٹھیک ہے')+'</button></div>';
+  const box=m.querySelector('#gg-mrg-l');
+  all.forEach(function(p,ix){
+    const it=p[0], x=it.rec||it.e||it.add||{}, l=document.createElement('label'), c=document.createElement('input'), t=document.createElement('div'), b=document.createElement('b'), s=document.createElement('span');
+    l.style.cssText='display:flex;align-items:center;gap:10px;padding:8px 10px;border-bottom:1px solid #e2e8f0;font-size:16px;line-height:1.7';
+    c.type='checkbox'; c.checked=p[1]; c.dataset.i=ix; c.style.cssText='width:24px;height:24px;flex:none';
+    t.style.cssText='flex:1;min-width:0'; b.style.cssText='flex:none;font:700 17px Arial;direction:ltr'; b.textContent='Rs '+fmt(x.amount);
+    t.textContent=it.k==='rec'?x.name+' — '+(x.type==='got'?'وصول':'ادا'):(it.k==='exp'?'🏠 گھر کا خرچہ':'🏠 گھر کی آمدن')+(x.note||x.cat?' — '+(x.note||x.cat):'');
+    s.style.cssText='display:block;font-size:14px;color:'+(p[1]?'#64748b':'#b45309'); s.textContent=(x.date||'')+(p[1]?'':it.why==='bud'?' — گھر کا بجٹ بدل چکا ہے، سوچ کر ڈالیں':' — ایسی ہی انٹری ایپ میں پہلے سے ہے'); t.append(s);
+    l.append(c,t,b); box.append(l);
+  });
+  diff.forEach(function(d){
+    const o=d.old.rec||d.old.e||d.old.add||{}, c=d.cur.rec||d.cur.e||d.cur.add||{}, w=n.kept==='old'?o:c, z=n.kept==='old'?c:o, l=document.createElement('div');
+    l.style.cssText='padding:8px 10px;border-bottom:1px solid #e2e8f0;font-size:15px;line-height:1.8;background:#fffbeb;color:#92400e';
+    l.textContent='ℹ️ '+(w.name||'گھر')+' '+(w.date||'')+' — کھاتے میں رکھی: '+fmt(w.amount)+'، دوسری جگہ تھی: '+fmt(z.amount); box.append(l);
+  });
+  m.querySelector('#gg-mrg-ok').onclick=function(){
+    const add=Array.from(box.querySelectorAll('input')).filter(c=>c.checked).map(c=>all[+c.dataset.i][0]);
+    let q=[]; try{ q=JSON.parse(localStorage.getItem('dgQuickQ')||'[]'); }catch(e){}
+    try{ if(add.length) localStorage.setItem('dgQuickQ',JSON.stringify((Array.isArray(q)?q:[]).concat(add))); }catch(e){ alert('⚠️ جگہ کم ہے — کچھ نہیں بدلا، دوبارہ کوشش کریں'); return; }
+    localStorage.removeItem('ggMergeNote'); ggQuickSync(); m.remove(); if(add.length) pkToast('✅ '+add.length+' انٹریاں شامل ہو گئیں');
+  };
+  document.body.appendChild(m);
 }
 
 function _fmtDate(d){
@@ -4547,7 +4580,7 @@ function saveEntry(){
   const rec={id:Date.now(),name:currentCustomer,phone,type:entryType,amount:amt,note,date:_dt.date,day:_dt.day,time:_dt.time};
   records.push(rec);
   saveData(); renderLedger();
-  try{ if(location.hostname==='pbt-ggkhata.pages.dev') localStorage.ggQuickHome='n'; }catch(e){}   // GG#064: ویجٹ کو پتہ کہ اصل کھاتہ نئے گھر میں ہے
+  try{ if(location.hostname==='pbt-ggkhata.pages.dev'&&(localStorage.ggKhataHomeMerged||sessionStorage.getItem('pbtHomeInApp'))) localStorage.ggQuickHome='n'; }catch(e){}   // GG#064: ویجٹ کو پتہ کہ اصل کھاتہ نئے گھر میں ہے
   closeModal('modal-entry');
   clearInterval(window._ggEntryT);
   // GG#057: پوسٹر اب خود بخود نہیں کھلتا — ضرورت ہو تو انٹری کے ساتھ 🖼️ دبائیں
@@ -7171,7 +7204,7 @@ textarea.adm-inp{resize:none;height:90px;line-height:1.5}
   // 3) App version tag (shown under the Online/Offline indicator)
   // ورژن بیج فارمولا: DG + دن(DD) + مہینہ-3-حروف-انگریزی + دن-ہفتہ-2-حروف-انگریزی(SU/MO/TU/WE/TH/FR/SA) + وقت(HHMM) + AM/PM — سب انگریزی/ہندسے، بغیر سپیس، بغیر اردو۔
   // ہر نئی بلڈ پر یہاں تازہ ترین ٹائم سٹیمپ کے ساتھ اپڈیٹ کریں (ٹھیک اُسی طرح جیسے sw.js کے CACHE_NAME میں)۔
-  var PK_APP_VERSION = 'GG#069';
+  var PK_APP_VERSION = 'GG#070';
   document.addEventListener('DOMContentLoaded', function(){
     var v = document.getElementById('pk-app-version');
     if (v) v.textContent = PK_APP_VERSION;
@@ -8350,7 +8383,7 @@ textarea.adm-inp{resize:none;height:90px;line-height:1.5}
   try{ new MutationObserver(function(){ if(!queued){ queued = true; requestAnimationFrame(scan); } }).observe(document.documentElement, {childList:true, subtree:true}); }catch(e){}
 })();
 </script>
-<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="DG" data-ver="GG#069" defer></script> <!-- 🆘 GG0511TH039: PBT Help Desk -->
+<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="DG" data-ver="GG#070" defer></script> <!-- 🆘 GG0511TH039: PBT Help Desk -->
 <script>
 /* 🔐 PBT-DEVHUB (مالک کا حکم، 16 نومبر 2026): ہیلپ ڈیسک «🔐 سب ڈویلپر پینل» سے سیدھا یہاں کا ڈویلپر پینل (`?devpanel=1`)
    + ایک مشترکہ پاس ورڈ: ہیلپ ڈیسک اسی ویب سائٹ پر `pbt_devpass_v1` = SHA-256('PBTDEV|' + پاس ورڈ) رکھتا ہے — یہ پینل اسے بھی مانتا ہے (`pbtHubPwOk`)۔ */
@@ -8680,7 +8713,7 @@ html body .pbtPw686:active{transform:scale(.92)}
   var PLAY = 'https://play.google.com/store/apps/details?id=com.pbtcodelabs.ggkhatabook';
   function hd(){ try{ if(typeof openHelpDesk === 'function') openHelpDesk(); }catch(e){} }
   function share(){
-    var play = typeof dgIsPlayApp === 'function' && dgIsPlayApp(), url = play ? PLAY : 'https://pbtcodelabs-pbt.github.io/DG/';
+    var play = typeof dgIsPlayApp === 'function' && dgIsPlayApp(), url = play ? PLAY : 'https://pbt-ggkhata.pages.dev/';
     var t = '📒 جی جی کھاتہ بک — لین دین اور ادھار کا آسان حساب\n\n' + (play ? '▶️ Google Play سے ڈاؤن لوڈ کریں:' : '📲 ایپ کھولیں:');
     if(navigator.share) navigator.share({ title: 'GG Khatabook', text: t, url: url }).catch(function(){});
     else { try{ navigator.clipboard.writeText(t + '\n' + url); }catch(e){} alert('لنک کاپی ہو گیا'); }
@@ -8804,7 +8837,7 @@ html body .pbtPw686:active{transform:scale(.92)}
     if(!after||document.getElementById(id)) return;
     var h=how(), d=document.createElement('div'); d.className='ggHow'; d.id=id;
     var b=document.createElement('b'); b.textContent='یہ ایپ ابھی: '+h.k; d.appendChild(b);
-    b.onclick=function(){ alert('📱 یہ ایپ ابھی کس طرح چل رہی ہے:\n\n'+h.u+'\n\nپتہ: '+h.at+'\nورژن: GG#069'); };
+    b.onclick=function(){ alert('📱 یہ ایپ ابھی کس طرح چل رہی ہے:\n\n'+h.u+'\n\nپتہ: '+h.at+'\nورژن: GG#070'); };
     after.parentNode.insertBefore(d, after.nextSibling);
   }
   function go(){

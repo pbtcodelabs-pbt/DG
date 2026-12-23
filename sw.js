@@ -3,7 +3,7 @@
 // Bump CACHE_NAME every time you bump PK_APP_VERSION so old caches are cleared automatically.
 // ورژن کی شکل: GG + DD + MM + دن کے دو حروف + تین ہندسوں کا سیریل (مثلاً GG1710SA021) — index.html کے PK_APP_VERSION کے ساتھ ہی بدلیں۔
 
-const CACHE_NAME = 'gg-khatabook-cache-GG#069';
+const CACHE_NAME = 'gg-khatabook-cache-GG#070';
 // فونٹ کا الگ مستقل ڈبہ — نیا ورژن آنے پر بھی ڈیلیٹ نہیں ہوتا، تاکہ 7 ایم بی فونٹ بار بار ڈاؤن لوڈ نہ ہو
 const FONT_CACHE = 'dg-khatabook-fonts-v1';
 
@@ -11,8 +11,10 @@ const PRECACHE_URLS = [
   './',
   './index.html',
   './quick.html',
-  './quick-core.js?v=GG069',
-  './poster.js?v=GG069',
+  './quick-core.js?v=GG070',
+  './poster.js?v=GG070',
+  './merge.js?v=GG070',
+  './home.js?v=GG070',
   './manifest.json',
   './icon-192x192.png',
   './icon-512x512.png',

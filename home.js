@@ -12,7 +12,7 @@
   var SP = Storage.prototype, RG = SP.getItem, RS = SP.setItem, RR = SP.removeItem;
   function gI(k){ return RG.call(LS, k); } function sI(k, v){ return RS.call(LS, k, v); } function rI(k){ return RR.call(LS, k); }
   var NEW = 'https://' + C.host + '/', OLD = C.old, API = 'https://aio-pos-verify.pbtcodelabs.workers.dev/xfer', CHUNK = 1200000, T = C.tag;
-  var K = { move: T + 'Move', done: T + 'Done', from: T + 'From', bounce: T + 'Bounce', tryk: T + 'Try', top: T + 'Top' };
+  var K = { move: T + 'Move', done: T + 'Done', from: T + 'From', bounce: T + 'Bounce', tryk: T + 'Try', top: T + 'Top', base: T + 'Base', merged: T + 'Merged', mtry: T + 'MTry' };
   var isNew = location.hostname === C.host, isOld = location.hostname === 'pbtcodelabs-pbt.github.io' && C.path.test(location.pathname);
   function mine(k){ return !!k && k.indexOf(T) !== 0 && C.own(k); }
   function ov(t, p){
@@ -100,6 +100,7 @@
       try{ sI(K.top, JSON.stringify({ n: 9, t: Date.now(), add: add.length })); }catch(e){}
       return { main: 0, top: add.length };
     }
+    if(C.merge && hasOwn()) return mergeIn(X, id);
     ov('ڈیٹا لگ رہا ہے…', 80);
     for(var d of Object.keys(X.db)) await putDb(d, X.db[d]);
     Object.keys(X.ls).forEach(function(k2){ if(mine(k2)) sI(k2, X.ls[k2]); });
@@ -110,6 +111,33 @@
     if(miss.length){ await post({ act: 'fail', id: id, info: miss.join(', ').slice(0, 290) }); throw new Error('count ' + miss[0]); }
     await post({ act: 'ok', id: id, info: info });
     sI(K.from, JSON.stringify({ at: Date.now(), from: X.from, count: X.count }));
+    return X.count;
+  }
+  /* 🔗 GG#070: نئے پتے پر پہلے سے کھاتہ ہو تو اوپر نہیں لکھنا — ملانا (merge.js)۔ پہلے نئے پتے کی پوری نقل، پھر لکھنا؛ بیچ میں ٹوٹے تو نقل سے واپس */
+  async function mergeIn(X, id){
+    ov('دونوں کھاتے ملا رہے ہیں…', 80);
+    var M = window.GG_MERGE_KEYS, app = inApp(), cur = {}, base = null, old = X.ls;
+    for(var i = 0; i < LS.length; i++){ var kk = LS.key(i); if(mine(kk) && kk !== M.SNAP) cur[kk] = gI(kk); }
+    try{ base = JSON.parse(gI(K.base) || 'null'); }catch(e){}
+    var plan = window.ggMergePlan(old, cur, base), wrote = [];
+    var put = function(k2, v){ if(!wrote.some(function(w){ return w[0] === k2; })) wrote.push([k2, gI(k2)]); if(v === null) rI(k2); else sI(k2, v); if(gI(k2) !== v) throw new Error('لکھائی'); };
+    try{
+      if(plan.win === 'old'){
+        put(M.SNAP, JSON.stringify({ at: Date.now(), rec: cur[M.REC] || null, home: cur[M.HOME] || null }));
+        put(M.NOTE, plan.note ? JSON.stringify(plan.note) : null);
+        [M.REC, M.HOME, M.Q].forEach(function(k2){ put(k2, old[k2] == null ? null : old[k2]); });
+        Object.keys(old).forEach(function(k2){ if(mine(k2) && k2 !== M.SNAP && k2 !== M.NOTE) put(k2, old[k2]); });
+      } else {
+        Object.keys(old).forEach(function(k2){ if(mine(k2) && gI(k2) === null) put(k2, old[k2]); });
+        if(plan.queue.length) put(M.Q, JSON.stringify(JSON.parse(gI(M.Q) || '[]').concat(plan.queue)));
+      }
+      if(plan.win === 'new' && plan.note) put(M.NOTE, JSON.stringify(plan.note));
+      put(K.base, JSON.stringify(plan.base));
+      put(K.from, JSON.stringify({ at: Date.now(), from: X.from, count: X.count, merge: plan.win }));
+      if(app){ put(K.merged, String(Date.now())); put('ggQuickHome', 'n'); }
+    }catch(e){ wrote.reverse().forEach(function(w){ try{ if(w[1] === null) rI(w[0]); else sI(w[0], w[1]); }catch(x){} }); try{ await post({ act: 'fail', id: id, info: 'merge' }); }catch(x){} throw e; }
+    if(plan.win === 'old'){ try{ for(var d of Object.keys(X.db)) await putDb(d, X.db[d]); }catch(e){} }   /* حفاظتی نقلیں — نہ لگیں تو ایپ خود نئی بنا لیتی ہے */
+    try{ await post({ act: 'ok', id: id, info: 'merge ' + plan.win }); }catch(e){}
     return X.count;
   }
   /* ===== پرانا پتہ: پچھلی منتقلی کا نتیجہ ===== */
@@ -136,6 +164,8 @@
     setTimeout(moveOut, 2500);
   }
   window.pbtMoveHome = moveOut;
+  /* ناکام ہو تو ایک منٹ کے وقفے سے، دن میں 3 بار */
+  function mOk(){ var m = null; try{ m = JSON.parse(gI(K.mtry) || 'null'); }catch(e){} if(m && Date.now() - m.t > 864e5) m = null; if(m && (m.n >= 3 || Date.now() - m.t < 60000)) return false; try{ sI(K.mtry, JSON.stringify({ n: (m ? m.n : 0) + 1, t: Date.now() })); }catch(e){ return false; } return true; }
   if(isNew && C.driveOk === false && !/; wv\)/.test(navigator.userAgent)){   /* APK ویب ویو کی ڈرائیو اپنے راستے (pbtapp.js) سے چلتی ہے */
     /* نئے پتے کو گوگل نے ابھی ڈرائیو کی اجازت نہیں دی (origin_mismatch) — گوگل کی «Access blocked» کھڑکی نہ کھلے؛ اجازت ملنے پر driveOk: true */
     var dg = setInterval(function(){ try{ var o = window.google && google.accounts && google.accounts.oauth2; if(!o || o.__pbtHome) return; clearInterval(dg); var f = o.initTokenClient; o.__pbtHome = 1;
@@ -151,6 +181,10 @@
       try{ sI(K.bounce, JSON.stringify({ n: (bo ? bo.n : 0) + 1, t: Date.now() })); }catch(e){}
       try{ window.stop(); }catch(e){} location.replace(OLD + '?movehome=1'); return;   /* پہلے روکیں پھر جائیں */
     }
+    else if(C.merge && !(id && k) && inApp() && hasOwn() && !gI(K.merged) && navigator.onLine !== false && mOk()){
+      /* 🔗 GG#070: نئے پتے والی ایپ پہلی بار کھلی اور یہاں پہلے سے کھاتہ ہے — پرانے پتے والا لا کر ملائیں (ایک ہی بار) */
+      try{ window.stop(); }catch(e){} location.replace(OLD + '?movehome=1'); return;
+    }
     else if(!(id && k) && gI(K.from) && (C.must || []).some(function(m){ return gI(m) === null; }) && navigator.onLine !== false){
       /* 🧩 MA#176: منتقل ہو چکے مگر اکاؤنٹ (C.must) نہیں آیا تھا — پرانے پتے سے صرف کمی والی کلیدیں (زیادہ سے زیادہ 2 بار) */
       var tp = null; try{ tp = JSON.parse(gI(K.top) || 'null'); }catch(e){}
@@ -163,7 +197,7 @@
       try{ window.stop(); }catch(e){}   /* ایپ ابھی نہ چلے — پہلے ڈیٹا پورا لگے */
       ov('نئے گھر میں خوش آمدید — آپ کا ڈیٹا لا رہے ہیں…', 8);
       moveIn(id, k).then(function(c){ ov(c.top != null ? '✅ آپ کا اکاؤنٹ بھی آ گیا — ایپ کھل رہی ہے…' : '✅ آپ کا سارا ڈیٹا محفوظ طریقے سے آ گیا' + (c.main ? ' (' + c.main + ')' : '') + ' — ایپ کھل رہی ہے…', 100); setTimeout(function(){ location.replace(location.pathname); }, 1500); })
-        .catch(function(e){ if(gI(K.from)){ ov('⚠️ اکاؤنٹ ابھی نہیں آ سکا — تھوڑی دیر بعد خود دوبارہ کوشش ہو گی۔', 0); setTimeout(function(){ location.replace(location.pathname); }, 3000); return; } ov('⚠️ ڈیٹا نہیں آ سکا — آپ کا ڈیٹا پرانے پتے پر محفوظ ہے۔ پرانا پتہ کھل رہا ہے…', 0); setTimeout(function(){ location.replace(OLD + '?stay=1'); }, 4000); });
+        .catch(function(e){ if(C.merge && hasOwn()){ ov('⚠️ کھاتے ابھی نہیں مل سکے — کچھ نہیں بدلا، دونوں محفوظ ہیں۔ تھوڑی دیر بعد خود دوبارہ کوشش ہو گی۔', 0); setTimeout(function(){ location.replace(location.pathname); }, 4000); return; } if(gI(K.from)){ ov('⚠️ اکاؤنٹ ابھی نہیں آ سکا — تھوڑی دیر بعد خود دوبارہ کوشش ہو گی۔', 0); setTimeout(function(){ location.replace(location.pathname); }, 3000); return; } ov('⚠️ ڈیٹا نہیں آ سکا — آپ کا ڈیٹا پرانے پتے پر محفوظ ہے۔ پرانا پتہ کھل رہا ہے…', 0); setTimeout(function(){ location.replace(OLD + '?stay=1'); }, 4000); });
     }
   } else if(isOld){
     var go = function(){ var q0 = new URLSearchParams(location.search); if(q0.has('movehome')) setTimeout(function(){ moveOut(q0.has('mtop')); }, 2500); else checkOld(); };
