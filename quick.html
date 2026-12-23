@@ -47,7 +47,7 @@ input:focus{border-color:#0f766e}
 .day div{flex:1;min-width:0;text-align:center;font-size:15px;color:#475569;border-inline-start:1px solid #e2e8f0}.day div:first-child{border:0}
 .day b{display:block;font-family:Arial,sans-serif;font-size:19px;line-height:1.4;color:#0f172a;direction:ltr}#d-b{color:#0f766e}#d-s{color:#b91c1c}
 .foot{font-size:15px;color:#475569;text-align:center;margin-top:10px}
-.foot b{unicode-bidi:isolate}.foot button{min-height:40px;font-size:15px;background:none;color:#0f766e;text-decoration:underline}
+.foot b{unicode-bidi:isolate}
 .n{font-family:Arial,sans-serif;font-weight:700;unicode-bidi:isolate;direction:ltr;display:inline-block}
 @font-face{font-family:'JNNoori';src:url('fonts/JameelNooriNastaleeq-Regular.woff2') format('woff2');font-display:swap}
 @font-face{font-family:'UrduNoori';src:url('fonts/JameelNooriNastaleeq-Kasheeda.woff2') format('woff2');font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F}
@@ -75,7 +75,7 @@ input:focus{border-color:#0f766e}
     <div class="go gap"><button class="save" id="save">💾 محفوظ کریں</button><button type="button" id="post" aria-label="محفوظ کر کے پوسٹر بنائیں" title="محفوظ + پوسٹر">🖼️</button></div>
   </form>
   <div class="msg" id="msg" role="status"></div>
-  <div class="foot"><span id="who"></span><br><button id="swap">یہ میرا کھاتہ نہیں؟ دوسرا دیکھیں</button></div>
+  <div class="foot"><span id="who"></span></div>
 </div>
 <div id="modal-poster" class="poster-modal" style="display:none"><div class="poster-inner">
   <button class="pst-close" id="pst-x" aria-label="پوسٹر بند کریں">✕</button>
@@ -88,38 +88,27 @@ input:focus{border-color:#0f766e}
   </div>
   <div class="poster-btns"><button class="btn-whatsapp" onclick="sharePosterWhatsApp()">📱 WhatsApp</button><button class="btn-share" onclick="sharePosterAny()">🔗 Share</button><button class="btn-save" aria-label="پوسٹر فون میں محفوظ کریں" onclick="downloadPoster();_dgToast('💾 پوسٹر فون میں محفوظ ہو گیا')">💾</button></div>
 </div></div>
-<script src="quick-core.js?v=GG070"></script>
+<script src="quick-core.js?v=GG071"></script>
 <script>/* poster.js کو جو چیزیں چاہییں */
 var records=[], posterRecord=null, PST_LS={get:function(k){return localStorage.getItem('DGKB::'+k);},set:function(k,v){localStorage.setItem('DGKB::'+k,v);}};
 function fmt(n){ return Number(n||0).toLocaleString('en-US'); }
 function getShop(){ return PST_LS.get('custom_shop_name')||'My Shop'; } function getOwner(){ return PST_LS.get('custom_owner_name')||''; } function getPhone(){ return PST_LS.get('custom_phone')||''; }
 function getCustomerNet(n){ return records.filter(function(r){return r.name.trim()===n;}).reduce(function(a,r){ return r.type==='got'?a+r.amount:a-r.amount; },0); }
 </script>
-<script src="poster.js?v=GG070"></script>
+<script src="poster.js?v=GG071"></script>
 <script>
 (function(){
   'use strict';
   var P='DGKB::', L=localStorage, $=function(i){return document.getElementById(i);};
   function g(k){ return L.getItem(P+k); } function s(k,v){ L.setItem(P+k,v); }
   var Q=new URLSearchParams(location.search), tab=Q.get('t')==='home'?'h':'k';
-  /* کھاتہ دو میں سے ایک پتے پر ہوتا ہے (نیا گھر / پرانا گھر) — جس میں سب سے تازہ انٹری ہو وہی اصل۔ یہ صفحہ خود کوئی ڈیٹا منتقل نہیں کرتا */
-  var HOMES={ n:'https://pbt-ggkhata.pages.dev/quick.html', o:'https://pbtcodelabs-pbt.github.io/DG/quick.html' };
-  var here=location.hostname==='pbt-ggkhata.pages.dev'?'n':location.hostname==='pbtcodelabs-pbt.github.io'?'o':'';
+  /* GG#071: کھاتہ صرف نئے پتے پر — پرانے پتے سے کھلے تو وہیں بھیج دیں */
+  var isNew=location.hostname==='pbt-ggkhata.pages.dev';
+  if(location.hostname==='pbtcodelabs-pbt.github.io'){ location.replace('https://pbt-ggkhata.pages.dev/quick.html?t='+(tab==='h'?'home':'khata')); return; }
+  try{ if(/^android-app:/.test(document.referrer)) sessionStorage.setItem('pbtHomeInApp','1'); }catch(e){}   /* «ایپ کھولیں» پر home.js کو پتہ رہے کہ یہ ایپ ہی ہے */
   function recs(){ var a=JSON.parse(g('easyKhataData')||'null'); return Array.isArray(a)?a:null; }
   var R0=null, broken=false; try{ R0=recs(); }catch(e){ broken=true; }
-  function newest(){ var m=R0&&R0.length?1:0; (R0||[]).forEach(function(r){ if(+r.id>m) m=+r.id; }); return m; }
-  function go(w,x){ x=x||{}; x.t=tab==='h'?'home':'khata'; location.replace(HOMES[w]+'?'+new URLSearchParams(x)); }
-  if(here==='n' && !Q.has('at')){
-    var hm=L.getItem('ggKhataHomeMerged')?'n':L.getItem('ggQuickHome');                         /* پہلے طے ہو چکا */
-    if(hm==='o'){ go('o',{at:1}); return; }
-    if(hm!=='n'){ go('o',{at:'ask',m:newest()}); return; }
-  }
-  if(here==='o' && Q.get('at')==='ask'){ var mine=newest(); go('n',{at:mine>(+Q.get('m')||0)?'old':'new'}); return; }
-  if(here==='n' && (Q.get('at')==='old'||Q.get('at')==='new')){
-    if(Q.get('at')==='old'){ L.setItem('ggQuickHome','o'); go('o',{at:1}); return; }
-    if(newest()) L.setItem('ggQuickHome','n');
-  }
-  history.replaceState(null,'','?at=1&t='+(tab==='h'?'home':'khata'));
+  history.replaceState(null,'','?t='+(tab==='h'?'home':'khata'));
 
   /* ---------- لاک: ایپ والا ہی حساب ---------- */
   function sum(u,t){ var r=u+'::'+t+'::EasyKhata2024',h=0; for(var i=0;i<r.length;i++){ h=((h<<5)-h)+r.charCodeAt(i); h|=0; } return (h>>>0).toString(16); }
@@ -133,6 +122,8 @@ function getCustomerNet(n){ return records.filter(function(r){return r.name.trim
   function stop(t,pin){ $('main').hidden=true; $('stop').hidden=false; $('stop-t').textContent=t; $('pinf').hidden=!pin; $('openapp').hidden=!!pin; if(pin) $('pin').focus(); }
   $('openapp').onclick=function(){ location.href='./index.html'; };
   if(broken || !R0){ stop('اس فون میں کھاتہ نہیں ملا — پہلے ایک بار GG Khatabook ایپ کھولیں'); return; }
+  /* پرانے پتے والا کھاتہ ایپ پہلی بار کھلنے پر ملتا ہے (home.js mergeIn) — اس سے پہلے ادھورا کھاتہ نہ دکھائیں */
+  if(isNew && !L.getItem('ggKhataHomeMerged') && (L.getItem('ggQuickHome')||(L.getItem('ggKhataHomeFrom')?'n':''))!=='n'){ stop('پہلے ایک بار GG Khatabook ایپ کھولیں — پھر یہ ویجٹ خود چلنے لگے گا'); return; }
   if(!allowed()){ stop('پہلے ایپ کھول کر سبسکرپشن / ٹرائل دیکھیں — آپ کا ڈیٹا محفوظ ہے'); return; }
   var ph=g('dg_app_pin_hash'), fails=0;
   $('pinf').onsubmit=function(e){ e.preventDefault();
@@ -231,7 +222,6 @@ function getCustomerNet(n){ return records.filter(function(r){return r.name.trim
     $('cust').oninput=function(){ cust=null; this.classList.remove('pick'); draw(); };
     $('b-in').onclick=function(){ kind='in'; paint(); }; $('b-out').onclick=function(){ kind='out'; paint(); };
     $('t-k').onclick=function(){ setTab('k'); }; $('t-h').onclick=function(){ setTab('h'); };
-    $('swap').onclick=function(){ if(!here) return; if(here==='n'){ L.setItem('ggQuickHome','o'); go('o',{at:1}); } else go('n',{at:'new'}); };
     var busy=0;
     $('f').onsubmit=function(ev){ ev.preventDefault(); save(); };
     function save(){
@@ -240,7 +230,7 @@ function getCustomerNet(n){ return records.filter(function(r){return r.name.trim
       try{ lastQ=0; var r=tab==='h'?saveHome(a,$('note').value.trim()):saveKhata(a,$('note').value.trim()); if(!r) return; busy=Date.now();
         $('amt').value=''; $('note').value=''; $('cust').value=''; $('cust').classList.remove('pick'); cust=null; $('list').hidden=true; build(); day(); if(document.activeElement) document.activeElement.blur(); say(r[0],true,r[1]); return true;
       }catch(e){ try{ if(lastQ) unqueue(lastQ); }catch(x){} say('⚠️ انٹری محفوظ نہیں ہوئی — ایپ کھول کر لکھیں ('+e.message+')',false); } };
-    build(); who(); setTab(tab); if(!here||L.getItem('ggKhataHomeMerged')) $('swap').hidden=true; $('amt').focus();
+    build(); who(); setTab(tab); $('amt').focus();
   }
 })();
 </script>
