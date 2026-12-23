@@ -35,7 +35,9 @@ input:focus{border-color:#0f766e}
 .list div{padding:0 12px;height:37px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid #e2e8f0;cursor:pointer;font:700 15px/1.2 Arial,sans-serif;word-spacing:0;color:#334155}
 .list div:last-child{border:0}.list bdi{flex:1;min-width:0;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.7}.list bdi.ur{font:400 17px/1.9 'JNKasheeda',Arial;word-spacing:.15em}.list b{flex:none;font-size:15px}
 .list .get{background:#fee2e2;color:#b91c1c;border-color:#fecaca}.list .give{background:#dcfce7;color:#166534;border-color:#bbf7d0}.list .zero{background:#e2e8f0;border-color:#cbd5e1}
-.list .key{position:sticky;top:0;height:27px;background:#f1f5f9;cursor:default;font:400 14px/1.8 'JNKasheeda',Arial;direction:rtl;justify-content:center;gap:26px}.list .key i{font-style:normal;word-spacing:.3em}
+.list .key{position:sticky;top:0;height:27px;background:#f1f5f9;cursor:default;direction:rtl;gap:6px;padding:0 6px}
+.list .key{height:46px;z-index:1;border-bottom:1.5px solid #cbd5e1}.key button,.key select{font:400 16px/1.7 'JNKasheeda',Arial;min-height:38px;height:38px;border-radius:99px;padding:0 10px;border:2px solid;background:#fff;white-space:nowrap}
+.key .kr{color:#b91c1c;border-color:#dc2626}.key .kg{color:#166534;border-color:#16a34a}.key .kr.on{background:#dc2626;color:#fff}.key .kg.on{background:#16a34a;color:#fff}.key select{flex:1;min-width:0;color:#334155;border-color:#cbd5e1}
 .list .none{direction:rtl;height:auto;font:inherit;padding:6px 12px;color:#64748b;cursor:default}
 .pick{border-color:#0f766e!important;background:#f0fdfa}
 .msg{border-radius:14px;padding:8px 12px;margin-top:10px;display:none}
@@ -67,7 +69,7 @@ input:focus{border-color:#0f766e}
   <div class="day" id="day" hidden><div>آج کا بجٹ<b id="d-b"></b></div><div>آج کا خرچ<b id="d-s"></b></div><div>باقی<b id="d-l"></b></div></div>
   <form class="card" id="f" autocomplete="off">
     <input id="amt" class="amt" type="text" inputmode="decimal" placeholder="رقم" aria-label="رقم">
-    <div id="k-cust" class="gap"><input id="cust" type="text" placeholder="👤 گاہک چنیں یا نام لکھیں ▾" aria-label="گاہک کا نام"><div class="list" id="list" hidden></div></div>
+    <div id="k-cust" class="gap"><input id="cust" type="text" placeholder="🔍 نام لکھیں یا چنیں ▾" aria-label="گاہک کا نام"><div class="list" id="list" hidden></div></div>
     <div class="kind gap"><button type="button" class="g" id="b-in"></button><button type="button" class="r" id="b-out"></button></div>
     <input id="note" class="gap" type="text" placeholder="تفصیل (ضروری نہیں)" aria-label="تفصیل">
     <div class="go gap"><button class="save" id="save">💾 محفوظ کریں</button><button type="button" id="post" aria-label="محفوظ کر کے پوسٹر بنائیں" title="محفوظ + پوسٹر">🖼️</button></div>
@@ -86,14 +88,14 @@ input:focus{border-color:#0f766e}
   </div>
   <div class="poster-btns"><button class="btn-whatsapp" onclick="sharePosterWhatsApp()">📱 WhatsApp</button><button class="btn-share" onclick="sharePosterAny()">🔗 Share</button><button class="btn-save" aria-label="پوسٹر فون میں محفوظ کریں" onclick="downloadPoster();_dgToast('💾 پوسٹر فون میں محفوظ ہو گیا')">💾</button></div>
 </div></div>
-<script src="quick-core.js?v=GG069"></script>
+<script src="quick-core.js?v=GG070"></script>
 <script>/* poster.js کو جو چیزیں چاہییں */
 var records=[], posterRecord=null, PST_LS={get:function(k){return localStorage.getItem('DGKB::'+k);},set:function(k,v){localStorage.setItem('DGKB::'+k,v);}};
 function fmt(n){ return Number(n||0).toLocaleString('en-US'); }
 function getShop(){ return PST_LS.get('custom_shop_name')||'My Shop'; } function getOwner(){ return PST_LS.get('custom_owner_name')||''; } function getPhone(){ return PST_LS.get('custom_phone')||''; }
 function getCustomerNet(n){ return records.filter(function(r){return r.name.trim()===n;}).reduce(function(a,r){ return r.type==='got'?a+r.amount:a-r.amount; },0); }
 </script>
-<script src="poster.js?v=GG069"></script>
+<script src="poster.js?v=GG070"></script>
 <script>
 (function(){
   'use strict';
@@ -108,7 +110,7 @@ function getCustomerNet(n){ return records.filter(function(r){return r.name.trim
   function newest(){ var m=R0&&R0.length?1:0; (R0||[]).forEach(function(r){ if(+r.id>m) m=+r.id; }); return m; }
   function go(w,x){ x=x||{}; x.t=tab==='h'?'home':'khata'; location.replace(HOMES[w]+'?'+new URLSearchParams(x)); }
   if(here==='n' && !Q.has('at')){
-    var hm=L.getItem('ggQuickHome');                         /* پہلے طے ہو چکا */
+    var hm=L.getItem('ggKhataHomeMerged')?'n':L.getItem('ggQuickHome');                         /* پہلے طے ہو چکا */
     if(hm==='o'){ go('o',{at:1}); return; }
     if(hm!=='n'){ go('o',{at:'ask',m:newest()}); return; }
   }
@@ -147,16 +149,26 @@ function getCustomerNet(n){ return records.filter(function(r){return r.name.trim
     function p2(n){ return (n<10?'0':'')+n; }
     function ds(d){ return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate()); }
     function num(n){ return Number(n).toLocaleString('en-US'); }
-    function build(){ var m={}; (recs()||[]).forEach(function(r){ var n=String(r.name||'').trim(); if(!n) return; var c=m[n]||(m[n]={n:n,p:'',l:0,b:0}); c.b+=r.type==='got'?+r.amount||0:-(+r.amount||0); if(r.phone&&!c.p) c.p=r.phone; if(+r.id>c.l) c.l=+r.id; }); all=Object.keys(m).map(function(k){return m[k];}).sort(function(a,b){return b.l-a.l;}); }
+    function build(){ var m={}; (recs()||[]).forEach(function(r){ var n=String(r.name||'').trim(); if(!n) return; var c=m[n]||(m[n]={n:n,p:'',l:0,b:0,k:0,t:0}); c.b+=r.type==='got'?+r.amount||0:-(+r.amount||0); if(r.phone&&!c.p) c.p=r.phone; if(+r.id>c.l) c.l=+r.id; c.t++; if(+r.id>Date.now()-90*864e5) c.k++; }); all=Object.keys(m).map(function(k){return m[k];}).sort(function(a,b){return b.l-a.l;}); }
     function who(){ var w=$('who'), b=document.createElement('b'); b.textContent=g('custom_shop_name')||'GG Khatabook'; w.textContent=''; w.append(b,' — '+all.length+' گاہک'); }
+    /* 🔴🟢 GG#070 (مالک کا حکم): دو گولیاں (دوبارہ دبائیں تو سب) + ترتیب؛ ترتیب یاد رہتی ہے، گولی نہیں — ہر بار سب گاہک نظر آئیں */
+    var only='', nm=function(a,b){ return a.n.localeCompare(b.n,['en','ur'],{sensitivity:'base',numeric:true}); }, amt=function(c){ return Math.round(Math.abs(c.b)); };
+    var SORT={ use:['⭐ زیادہ استعمال',function(a,b){ return b.k-a.k||b.t-a.t||b.l-a.l; }], hi:['⬇️ زیادہ رقم',function(a,b){ return amt(b)-amt(a)||nm(a,b); }], lo:['⬆️ کم رقم',function(a,b){ return amt(a)-amt(b)||nm(a,b); }], az:['A → Z',nm], za:['Z → A',function(a,b){ return nm(b,a); }] };
+    function sortBy(){ var k=g('ggQuickSort'); return SORT[k]?k:'use'; }
+    function bar(box){
+      var y=document.createElement('div'); y.className='key';
+      [['get','kr','🔴 لینے'],['give','kg','🟢 دینے']].forEach(function(x){ var b=document.createElement('button'); b.type='button'; b.className=x[1]+(only===x[0]?' on':''); b.textContent=x[2]; b.setAttribute('aria-pressed',only===x[0]); b.onclick=function(){ only=only===x[0]?'':x[0]; draw(); }; y.append(b); });
+      var z=document.createElement('select'); z.setAttribute('aria-label','ترتیب'); Object.keys(SORT).forEach(function(k){ z.append(new Option(SORT[k][0],k,false,k===sortBy())); });
+      z.onchange=function(){ try{ s('ggQuickSort',z.value); }catch(e){} draw(); }; y.append(z); box.append(y);
+    }
     function draw(){
       var q=$('cust').value.trim().toLowerCase(), box=$('list'); box.textContent='';
-      var f=all.map(function(c,i){ return {c:c,i:i,m:window.ggQuickMatch(c.n,c.p,q)}; }).filter(function(x){return x.m;}).sort(function(a,b){return b.m-a.m||a.i-b.i;}).map(function(x){return x.c;});
-      if(f.length){ var y=document.createElement('div'); y.className='key'; y.innerHTML='<i>🔴 لینے ہیں</i><i>🟢 دینے ہیں</i>'; box.append(y); }
+      var f=all.filter(function(c){ var z=Math.round(c.b); return !only||(only==='get'?z<0:z>0); }).sort(SORT[sortBy()][1]).map(function(c,i){ return {c:c,i:i,m:window.ggQuickMatch(c.n,c.p,q)}; }).filter(function(x){return x.m;}).sort(function(a,b){return b.m-a.m||a.i-b.i;}).map(function(x){return x.c;});
+      bar(box);
       f.forEach(function(c){ var d=document.createElement('div'), b=document.createElement('bdi'), t=document.createElement('b'), z=Math.round(c.b);
         b.textContent=c.n; b.dir='auto'; if(/[\u0600-\u06FF]/.test(c.n)&&!/[a-z]/i.test(c.n)) b.className='ur'; t.textContent=num(Math.abs(z)); d.className=z<0?'get':z>0?'give':'zero'; d.append(b,t);   /* ایپ والا حساب: مثبت = ہم نے دینے ہیں */
         d.onclick=function(){ cust=c; $('cust').value=c.n; $('cust').classList.add('pick'); box.hidden=true; $('cust').blur(); }; box.append(d); });
-      if(!f.length){ var x=document.createElement('div'); x.className='none'; x.textContent='یہ نام کھاتے میں نہیں — نیا گاہک ایپ میں بنائیں'; box.append(x); }
+      if(!f.length){ var x=document.createElement('div'); x.className='none'; x.textContent=only?(q?'اس رنگ میں یہ نام نہیں — گولی دوبارہ دبائیں تو سب آئیں گے':'اس رنگ کا کوئی گاہک نہیں'):'یہ نام کھاتے میں نہیں — نیا گاہک ایپ میں بنائیں'; box.append(x); }
       box.hidden=false; box.scrollTop=0;
     }
     function day(){
@@ -228,7 +240,7 @@ function getCustomerNet(n){ return records.filter(function(r){return r.name.trim
       try{ lastQ=0; var r=tab==='h'?saveHome(a,$('note').value.trim()):saveKhata(a,$('note').value.trim()); if(!r) return; busy=Date.now();
         $('amt').value=''; $('note').value=''; $('cust').value=''; $('cust').classList.remove('pick'); cust=null; $('list').hidden=true; build(); day(); if(document.activeElement) document.activeElement.blur(); say(r[0],true,r[1]); return true;
       }catch(e){ try{ if(lastQ) unqueue(lastQ); }catch(x){} say('⚠️ انٹری محفوظ نہیں ہوئی — ایپ کھول کر لکھیں ('+e.message+')',false); } };
-    build(); who(); setTab(tab); if(!here) $('swap').hidden=true; $('amt').focus();
+    build(); who(); setTab(tab); if(!here||L.getItem('ggKhataHomeMerged')) $('swap').hidden=true; $('amt').focus();
   }
 })();
 </script>
