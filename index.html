@@ -2,8 +2,8 @@
 <meta charset="UTF-8">
 <script>/* 🏠 GG#058 الگ گھر (PBT-PLAN کام 7، مالک کی منظوری 21 دسمبر 2026): نیا پتہ https://pbt-ggkhata.pages.dev/ (GG#059: نام GG Khata کے ساتھ؛ پرانا DG Khata ختم) — پل home.js میں؛ صرف DGKB:: کلیدیں + IndexedDB dgKhataSafe_v1 (dgKhatabookFS میں فولڈر کی اجازت ہے، وہ دوسرے پتے پر نہیں جا سکتی) */window.PBT_HOME_CFG={app:'DG',name:'GG Khatabook',host:'pbt-ggkhata.pages.dev',old:'https://pbtcodelabs-pbt.github.io/DG/',path:/^\/DG(\/|$)/i,tag:'ggKhataHome',own:function(k){return k.indexOf('DGKB::')===0;},must:[],dbs:['dgKhataSafe_v1'],optDbs:['dgKhataSafe_v1'],count:function(ls){try{var d=JSON.parse(ls['DGKB::easyKhataData']||'null');return Array.isArray(d)?d.length+' customers':'';}catch(e){return '';}}};</script>
 <script src="home.js?v=GG062"></script>
-<script src="quick-core.js?v=GG066"></script>
-<script src="poster.js?v=GG066"></script>
+<script src="quick-core.js?v=GG067"></script>
+<script src="poster.js?v=GG067"></script>
 <script>/* 📱 GG#061: ایپ کس راستے سے کھلی — پہلی لوڈ کا referrer یاد رکھیں (دوبارہ لوڈ پر referrer نہیں ہوتا) */try{var _r=document.referrer||'';if(/^android-app:/.test(_r))sessionStorage.setItem('ggHowRef',_r);}catch(e){}</script>
 <script>
 // فائل کے نام کا وقت: DD + MM + دن(2 حرف) + گھنٹہ منٹ (12 گھنٹے) + AM/PM — مثال 1510TH0640AM
@@ -1156,7 +1156,7 @@ select {
     <div id="pk-lock-strip" style="display:flex;justify-content:center">
       <div id="pk-lock-net-indicator" class="pk-online" onclick="dgDevTap()">
         <div id="pk-lock-net-row"><span id="pk-lock-net-dot"></span><span id="pk-lock-net-text">Online</span></div>
-        <span id="pk-lock-ver" dir="ltr">GG#066</span>
+        <span id="pk-lock-ver" dir="ltr">GG#067</span>
       </div>
     </div>
     <div class="lock-body">
@@ -1275,7 +1275,7 @@ select {
     <div class="g63info">
       <div id="pk-net-indicator" class="pk-online" onclick="dgDevTap()">
         <div id="pk-net-row"><span id="pk-net-dot"></span><span id="pk-net-text">Online</span></div>
-        <div id="pk-app-version" dir="ltr">GG#066</div>
+        <div id="pk-app-version" dir="ltr">GG#067</div>
       </div>
     </div>
     <!-- Settings dropdown -->
@@ -1304,9 +1304,10 @@ select {
   
 
   <!-- LAST BACKUP INFO BAR -->
-  <div id="last-backup-bar" class="no-print" style="display:none;margin:8px 12px 0 12px;background:#eff6ff;border:1.5px solid #bfdbfe;border-radius:10px;padding:7px 10px;align-items:center;justify-content:space-between;gap:8px;direction:rtl">
+  <div id="last-backup-bar" class="no-print" onclick="if(!event.target.closest('button'))dgDriveBackupNow()" style="cursor:pointer;display:none;margin:8px 12px 0 12px;background:#eff6ff;border:1.5px solid #bfdbfe;border-radius:10px;padding:7px 10px;align-items:center;justify-content:space-between;gap:8px;direction:rtl">
     <div style="display:flex;flex-direction:column;overflow:hidden;flex:1">
       <span style="font-size:10px;font-weight:900;color:#1d4ed8">💾 آخری بیک اپ</span>
+      <span id="last-backup-drive" style="font-size:13px;color:#0f172a;font-weight:800;line-height:1.7"></span>
       <span id="last-backup-name" style="font-size:11px;direction:ltr;color:#334155;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></span>
     </div>
     <button onclick="pkCopyLastBackupName()" style="flex-shrink:0;background:#2563eb;color:#fff;border:none;border-radius:8px;padding:6px 10px;font-size:11px;font-weight:900;cursor:pointer">📋 کاپی</button>
@@ -5246,15 +5247,23 @@ function pkFmtBackupDate(ms){
   return dayNames[d.getDay()]+' '+d.getDate()+'/'+(d.getMonth()+1)+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
 }
 
+// GG#067 (مالک کا حکم، 23 دسمبر 2026): ڈرائیو کا بیک اپ اور فون کی فائل الگ الگ لائن میں — پہلے صرف فون کی فائل دکھتی تھی
 function pkRenderLastBackupBar(){
-  const bar = document.getElementById('last-backup-bar');
-  const nameEl = document.getElementById('last-backup-name');
-  if(!bar || !nameEl) return;
-  const info = pkGetLastBackupInfo();
-  if(!info){ bar.style.display='none'; return; }
-  nameEl.textContent = info.name + '  •  ' + pkFmtBackupDate(info.time);
-  bar.style.display='flex';
+  const bar=document.getElementById('last-backup-bar'), dr=document.getElementById('last-backup-drive'), nameEl=document.getElementById('last-backup-name');
+  if(!bar||!dr||!nameEl) return;
+  const info=pkGetLastBackupInfo(), local=info && !/^☁/.test(info.name) ? info : null;
+  const on=localStorage.getItem('dgDriveOn')==='1', t=+(localStorage.getItem('dgDriveLast')||0);
+  const today=t && new Date(t).toDateString()===new Date().toDateString();
+  const dt=!on ? '☁️ گوگل ڈرائیو: ❌ ابھی جوڑی نہیں — یہاں دبائیں' : !t ? '☁️ گوگل ڈرائیو: ابھی بیک اپ نہیں ہوا — یہاں دبائیں'
+    : '☁️ گوگل ڈرائیو: '+(today?'✅ ':'⚠️ ')+'\u2066'+pkFmtBackupDate(t)+'\u2069'+(today?'':' — آج کا باقی ہے');
+  const lt=local ? '📱 '+local.name+'  •  '+pkFmtBackupDate(local.time) : '';
+  if(dr.textContent!==dt) dr.textContent=dt;
+  if(nameEl.textContent!==lt) nameEl.textContent=lt;
+  nameEl.style.display=lt?'':'none';
+  const cp=bar.querySelector('button'); if(cp) cp.style.display=lt?'':'none';
+  if(bar.style.display!=='flex') bar.style.display='flex';
 }
+window.addEventListener('storage',function(e){ if(!e.key||/dgDrive|pkLastBackup/.test(e.key)) pkRenderLastBackupBar(); });
 
 function pkToast(msg){
   const t=document.createElement('div');
@@ -7162,7 +7171,7 @@ textarea.adm-inp{resize:none;height:90px;line-height:1.5}
   // 3) App version tag (shown under the Online/Offline indicator)
   // ورژن بیج فارمولا: DG + دن(DD) + مہینہ-3-حروف-انگریزی + دن-ہفتہ-2-حروف-انگریزی(SU/MO/TU/WE/TH/FR/SA) + وقت(HHMM) + AM/PM — سب انگریزی/ہندسے، بغیر سپیس، بغیر اردو۔
   // ہر نئی بلڈ پر یہاں تازہ ترین ٹائم سٹیمپ کے ساتھ اپڈیٹ کریں (ٹھیک اُسی طرح جیسے sw.js کے CACHE_NAME میں)۔
-  var PK_APP_VERSION = 'GG#066';
+  var PK_APP_VERSION = 'GG#067';
   document.addEventListener('DOMContentLoaded', function(){
     var v = document.getElementById('pk-app-version');
     if (v) v.textContent = PK_APP_VERSION;
@@ -7355,6 +7364,17 @@ textarea.adm-inp{resize:none;height:90px;line-height:1.5}
   }
   function hideBanner(){ var d=document.getElementById('dg-drive-banner'); if(d) d.remove(); }
 
+  function paintBar(){ try{ if(typeof pkRenderLastBackupBar==='function') pkRenderLastBackupBar(); }catch(e){} }
+  // ☁️ GG#067: ڈرائیو سے خود پوچھیں کہ آخری فائل کب کی ہے — دوسرے پتے / فون سے ہوا بیک اپ بھی دکھے (صرف جب گوگل لاگ اِن فعال ہو، خاموش)
+  async function syncLast(){
+    if(!on() || busy || !navigator.onLine || !ls('dgDriveFolder')) return;
+    try{
+      var tok=await getToken(false), f=await listBackups(tok, await getFolder(tok), 10), t=0;
+      f.forEach(function(x){ t=Math.max(t, Date.parse(x.modifiedTime||x.createdTime)||0); });
+      if(t > +(ls('dgDriveLast')||0)){ ss('dgDriveLast', String(t)); paintBar(); paintBtn(); }
+    }catch(e){}
+  }
+
   // ---------- backup ----------
   async function backup(interactive, why){
     if(!on() || busy) return false;
@@ -7379,12 +7399,13 @@ textarea.adm-inp{resize:none;height:90px;line-height:1.5}
         var m2=multipart({name:name, parents:[fid], appProperties:props}, data);
         await api('/upload/drive/v3/files?uploadType=multipart&fields=id', tok, {method:'POST', headers:{'Content-Type':m2.ct}, body:m2.body});
       }
+      ss('dgDriveLast', String(Date.now())); lastErr=''; ok=true; paintBar();   /* GG#067: فائل چڑھتے ہی درج — بعد کی صفائی میں ایرر سے «نہیں ہوا» نہ دکھے */
       try{ await uploadHome(tok, fid); }catch(e){}
       progSet(80);
-      var all=await listBackups(tok, fid, 60);
-      for(var i=KEEP;i<all.length;i++){ try{ await api('/drive/v3/files/'+all[i].id, tok, {method:'DELETE'}); }catch(e){} }
-      ss('dgDriveLast', String(Date.now())); lastErr=''; ok=true;
-      try{ if(typeof pkSaveLastBackupInfo==='function') pkSaveLastBackupInfo('☁️ Drive: '+name, new Date()); }catch(e){}   /* GG#062: ہوم کی «آخری بیک اپ» پٹی ڈرائیو بیک اپ پر بھی تازہ (پہلے صرف فائل والے بیک اپ پر) */
+      try{
+        var all=await listBackups(tok, fid, 60);
+        for(var i=KEEP;i<all.length;i++){ try{ await api('/drive/v3/files/'+all[i].id, tok, {method:'DELETE'}); }catch(e){} }
+      }catch(e){}
       ss('dgDriveAuto', slotKey()); hideBanner();   // بیک اپ ہو گیا — بینر ہٹائیں، اس وقت کا خودکار بیک اپ بھی پورا
       if(loud) progDone('✅ آپ کا بیک اپ ہو گیا ہے — 100% مکمل ('+st.customers+' کسٹمرز، '+st.records+' ریکارڈز)');
     }catch(e){
@@ -7512,7 +7533,7 @@ textarea.adm-inp{resize:none;height:90px;line-height:1.5}
     var btn=document.getElementById('dgar-go'); if(btn){ btn.disabled=true; btn.textContent='⏳ گوگل سے جوڑ رہا ہے...'; }
     try{
       var tok=await getToken(true), fid=await getFolder(tok);
-      ss('dgDriveOn','1'); lastErr='';
+      ss('dgDriveOn','1'); lastErr=''; paintBar();
       var f=await listBackups(tok, fid, 5);
       var m=document.getElementById('dg-autorestore'); if(m) m.remove();
       if(!f.length){ alert('اس جی میل کی Drive میں کوئی بیک اپ نہیں ملا۔'); paintBtn(); return; }
@@ -7552,7 +7573,7 @@ textarea.adm-inp{resize:none;height:90px;line-height:1.5}
     var btn=document.getElementById('dgd-connect'); btn.disabled=true; btn.textContent='⏳ ...';
     try{
       var tok=await getToken(true), fid=await getFolder(tok), f=await listBackups(tok, fid, 5);
-      ss('dgDriveOn','1'); lastErr='';
+      ss('dgDriveOn','1'); lastErr=''; paintBar();
       var st=stats(localJSON());
       if(f.length && (!st || !st.records)){ openModal(); showList(); return; }   // نیا فون: پہلے ریسٹور کی فہرست
       await backup(false,'manual'); openModal();
@@ -7593,7 +7614,7 @@ textarea.adm-inp{resize:none;height:90px;line-height:1.5}
       document.getElementById('dgd-off').onclick=function(){
         if(!confirm('Google Drive بیک اپ بند کر دیں؟')) return;
         ['dgDriveOn','dgDriveLast','dgDriveEmail','dgDriveFolder','dgDriveAuto','dgDriveAsked','dgDriveTok'].forEach(rm);
-        token=null; lastErr=''; hideBanner(); paintBtn(); openModal();
+        token=null; lastErr=''; hideBanner(); paintBtn(); paintBar(); openModal();
       };
     }
   }
@@ -7606,6 +7627,7 @@ textarea.adm-inp{resize:none;height:90px;line-height:1.5}
   document.addEventListener('DOMContentLoaded',function(){
     paintBtn();
     if(on()) initSDK().catch(function(){});
+    setTimeout(syncLast,2500);
     setTimeout(autoCheck,4000);
     setInterval(autoCheck,60000);
   });
@@ -8328,7 +8350,7 @@ textarea.adm-inp{resize:none;height:90px;line-height:1.5}
   try{ new MutationObserver(function(){ if(!queued){ queued = true; requestAnimationFrame(scan); } }).observe(document.documentElement, {childList:true, subtree:true}); }catch(e){}
 })();
 </script>
-<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="DG" data-ver="GG#066" defer></script> <!-- 🆘 GG0511TH039: PBT Help Desk -->
+<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="DG" data-ver="GG#067" defer></script> <!-- 🆘 GG0511TH039: PBT Help Desk -->
 <script>
 /* 🔐 PBT-DEVHUB (مالک کا حکم، 16 نومبر 2026): ہیلپ ڈیسک «🔐 سب ڈویلپر پینل» سے سیدھا یہاں کا ڈویلپر پینل (`?devpanel=1`)
    + ایک مشترکہ پاس ورڈ: ہیلپ ڈیسک اسی ویب سائٹ پر `pbt_devpass_v1` = SHA-256('PBTDEV|' + پاس ورڈ) رکھتا ہے — یہ پینل اسے بھی مانتا ہے (`pbtHubPwOk`)۔ */
@@ -8741,7 +8763,7 @@ html body .pbtPw686:active{transform:scale(.92)}
     var bd = b.querySelector('.bd'); if(bd && bd.textContent !== (ok ? '✓' : '✕')) bd.textContent = ok ? '✓' : '✕';
     b.title = ok ? 'Today\'s Google Drive backup is done ✓' : (d ? 'No backup today — tap to back up (last: ' + d.toLocaleString() + ')' : 'Google Drive backup not done yet — tap');
   }catch(e){} }
-  tick(); setInterval(tick, 2500);
+  tick(); setInterval(function(){ tick(); if(window.pkRenderLastBackupBar) pkRenderLastBackupBar(); }, 2500);
 })();
 </script>
 <style id="ggHow061">.ggHow{display:flex;justify-content:center;margin:6px auto 0;direction:rtl}.ggHow b{display:inline-flex;align-items:center;gap:6px;max-width:94%;background:#fef9c3;color:#713f12;border:1px solid #facc15;border-radius:99px;padding:3px 12px;font:700 12px/1.6 'UrduNoori',Tahoma,Arial,sans-serif;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}</style>
@@ -8782,7 +8804,7 @@ html body .pbtPw686:active{transform:scale(.92)}
     if(!after||document.getElementById(id)) return;
     var h=how(), d=document.createElement('div'); d.className='ggHow'; d.id=id;
     var b=document.createElement('b'); b.textContent='یہ ایپ ابھی: '+h.k; d.appendChild(b);
-    b.onclick=function(){ alert('📱 یہ ایپ ابھی کس طرح چل رہی ہے:\n\n'+h.u+'\n\nپتہ: '+h.at+'\nورژن: GG#066'); };
+    b.onclick=function(){ alert('📱 یہ ایپ ابھی کس طرح چل رہی ہے:\n\n'+h.u+'\n\nپتہ: '+h.at+'\nورژن: GG#067'); };
     after.parentNode.insertBefore(d, after.nextSibling);
   }
   function go(){
