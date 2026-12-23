@@ -83,14 +83,14 @@ input:focus{border-color:#0f766e}
   </div>
   <div class="poster-btns"><button class="btn-whatsapp" onclick="sharePosterWhatsApp()">📱 WhatsApp</button><button class="btn-share" onclick="sharePosterAny()">🔗 Share</button><button class="btn-save" aria-label="پوسٹر فون میں محفوظ کریں" onclick="downloadPoster();_dgToast('💾 پوسٹر فون میں محفوظ ہو گیا')">💾</button></div>
 </div></div>
-<script src="quick-core.js?v=GG066"></script>
+<script src="quick-core.js?v=GG067"></script>
 <script>/* poster.js کو جو چیزیں چاہییں */
 var records=[], posterRecord=null, PST_LS={get:function(k){return localStorage.getItem('DGKB::'+k);},set:function(k,v){localStorage.setItem('DGKB::'+k,v);}};
 function fmt(n){ return Number(n||0).toLocaleString('en-US'); }
 function getShop(){ return PST_LS.get('custom_shop_name')||'My Shop'; } function getOwner(){ return PST_LS.get('custom_owner_name')||''; } function getPhone(){ return PST_LS.get('custom_phone')||''; }
 function getCustomerNet(n){ return records.filter(function(r){return r.name.trim()===n;}).reduce(function(a,r){ return r.type==='got'?a+r.amount:a-r.amount; },0); }
 </script>
-<script src="poster.js?v=GG066"></script>
+<script src="poster.js?v=GG067"></script>
 <script>
 (function(){
   'use strict';
